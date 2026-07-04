@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compléter mon profil — CamerEdu</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">← Retour</a>
+            <h1>Compléter ton profil</h1>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section">
+            <div class="container auth-card">
+                <h2>Ajoute ta photo et tes informations</h2>
+                <p>Pour que ton profil soit plus complet et que l’on te recommande les filières adaptées.</p>
+                <div id="setupStatus" class="form-status" role="status" aria-live="polite"></div>
+                <form id="setupForm" novalidate>
+                    <label for="profilePhotoInput">Photo de profil</label>
+                    <div class="profile-photo-preview" id="setupPhotoPreview">Aucune photo</div>
+                    <input id="profilePhotoInput" type="file" accept="image/*" />
+
+                    <label for="profileDescription">Description courte</label>
+                    <textarea id="profileDescription" rows="4"
+                        placeholder="Parle de toi, de tes matières préférées et de tes objectifs."></textarea>
+
+                    <label for="profileBranch">Filière souhaitée</label>
+                    <input id="profileBranch" type="text" placeholder="Ex: Génie logiciel, Médecine, Droit" />
+
+                    <label for="profileStrong">Domaine le plus fort</label>
+                    <input id="profileStrong" type="text" placeholder="Ex: Mathématiques, Informatique" />
+
+                    <label for="profileWeak">Domaine le moins fort</label>
+                    <input id="profileWeak" type="text" placeholder="Ex: Lettres, Arts, Communication" />
+
+                    <button type="submit" class="button primary" style="width: 100%; margin-top: 1.5rem;">Enregistrer
+                        mon profil</button>
+                </form>
+                <button id="skipSetup" class="button secondary" style="width: 100%; margin-top: 1rem;">Passer et aller
+                    au profil</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu</p>
+        </div>
+    </footer>
+
+    <script>
+        const storageKeys = {
+            users: 'camereduUsers',
+            currentUser: 'camereduCurrentUser'
+        };
+
+        function getStored(key, fallback) {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            try { return JSON.parse(raw); } catch { return fallback; }
+        }
+
+        function setStored(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        const setupForm = document.getElementById('setupForm');
+        const setupStatus = document.getElementById('setupStatus');
+        const setupPhotoPreview = document.getElementById('setupPhotoPreview');
+        const profilePhotoInput = document.getElementById('profilePhotoInput');
+        const profileDescription = document.getElementById('profileDescription');
+        const profileBranch = document.getElementById('profileBranch');
+        const profileStrong = document.getElementById('profileStrong');
+        const profileWeak = document.getElementById('profileWeak');
+        const skipSetup = document.getElementById('skipSetup');
+
+        const currentUser = getStored(storageKeys.currentUser, null);
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        function readImageFile(file, callback) {
+            const reader = new FileReader();
+            reader.onload = () => callback(reader.result);
+            reader.readAsDataURL(file);
+        }
+
+        function updatePreview(dataUrl) {
+            if (typeof dataUrl !== 'string') {
+                setupPhotoPreview.textContent = 'Aucune photo';
+                setupPhotoPreview.style.backgroundImage = 'none';
+                return;
+            }
+            setupPhotoPreview.textContent = '';
+            setupPhotoPreview.style.backgroundImage = `url('${dataUrl}')`;
+            setupPhotoPreview.style.backgroundSize = 'cover';
+            setupPhotoPreview.style.backgroundPosition = 'center';
+        }
+
+        profilePhotoInput?.addEventListener('change', (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return updatePreview(null);
+            readImageFile(file, (dataUrl) => updatePreview(dataUrl));
+        });
+
+        setupForm?.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (!setupForm.checkValidity()) {
+                setupForm.reportValidity();
+                return;
+            }
+
+            const users = getStored(storageKeys.users, []);
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            if (userIndex === -1) {
+                setupStatus.textContent = 'Impossible de trouver le compte. Connecte-toi à nouveau.';
+                setupStatus.className = 'form-status error show';
+                return;
+            }
+
+            const saveData = (photoData) => {
+                users[userIndex].description = profileDescription.value.trim();
+                users[userIndex].branch = profileBranch.value.trim();
+                users[userIndex].strongDomain = profileStrong.value.trim();
+                users[userIndex].weakDomain = profileWeak.value.trim();
+                if (photoData) users[userIndex].photo = photoData;
+                setStored(storageKeys.users, users);
+                setupStatus.textContent = 'Profil enregistré. Redirection vers ton espace...';
+                setupStatus.className = 'form-status success show';
+                setStored(storageKeys.currentUser, { name: users[userIndex].name, email: users[userIndex].email, region: users[userIndex].region || '' });
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 800);
+            };
+
+            const file = profilePhotoInput.files?.[0];
+            if (file) {
+                readImageFile(file, saveData);
+            } else {
+                saveData();
+            }
+        });
+
+        skipSetup?.addEventListener('click', () => {
+            window.location.href = 'profile.html';
+        });
+    </script>
+</body>
+
+</html>

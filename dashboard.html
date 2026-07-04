@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tableau de bord — CamerEdu</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="dashboard.html">
+                <span class="brand-logo" aria-hidden="true">📘</span>
+                <span class="brand-text">CamerEdu</span>
+            </a>
+            <nav class="site-nav" role="navigation" aria-label="Menu du tableau de bord">
+                <a href="profile.html">Mon profil</a>
+                <a href="dashboard.html">Accueil</a>
+            </nav>
+            <button class="button tertiary" id="logoutButton">Se déconnecter</button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section dashboard-hero">
+            <div class="container">
+                <div class="dashboard-welcome">
+                    <div>
+                        <p class="eyebrow">Bienvenue sur ton espace</p>
+                        <h1 id="dashboardTitle">Bonjour !</h1>
+                        <p id="dashboardSubtitle">Toutes tes annonces, notifications, messages et recommandations au
+                            même endroit.</p>
+                    </div>
+                    <div class="dashboard-actions">
+                        <button class="button primary" id="viewProfileButton">Voir mon profil</button>
+                        <button class="button secondary" id="setupProfileButton">Compléter mon profil</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container dashboard-grid">
+                <article class="dashboard-card">
+                    <div class="card-icon">📰</div>
+                    <h3>Publications</h3>
+                    <p id="publicationCount">0 publications</p>
+                </article>
+                <article class="dashboard-card">
+                    <div class="card-icon">🔔</div>
+                    <h3>Notifications</h3>
+                    <p id="notificationCount">0 nouvelles</p>
+                </article>
+                <article class="dashboard-card">
+                    <div class="card-icon">✉️</div>
+                    <h3>Messages</h3>
+                    <p id="messageCount">0 messages</p>
+                </article>
+                <article class="dashboard-card">
+                    <div class="card-icon">🤝</div>
+                    <h3>Demandes d'amis</h3>
+                    <p id="friendRequestCount">0 demandes</p>
+                </article>
+                <article class="dashboard-card">
+                    <div class="card-icon">🏫</div>
+                    <h3>Universités recommandées</h3>
+                    <p id="universitySuggestionCount">0 suggestions</p>
+                </article>
+                <article class="dashboard-card">
+                    <div class="card-icon">💼</div>
+                    <h3>Stages & recrutements</h3>
+                    <p id="internshipCount">0 opportunités</p>
+                </article>
+                <article class="dashboard-card">
+                    <div class="card-icon">📊</div>
+                    <h3>Résultats d’examen</h3>
+                    <p id="examResultSummary">Pas encore de notes</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="notificationsSection">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Activité récente</h2>
+                </div>
+                <div id="notificationsList" class="dashboard-list"></div>
+            </div>
+        </section>
+
+        <section class="section alternate" id="universitySection">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Universités suggérées près de toi</h2>
+                    <p id="suggestedRegionText">Basé sur ta région.</p>
+                </div>
+                <div id="universityList" class="card-grid"></div>
+            </div>
+        </section>
+
+        <section class="section" id="internshipSection">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Stages académiques et recrutements</h2>
+                    <p>Opportunités pour compléter ta formation et trouver un stage.</p>
+                </div>
+                <div id="internshipList" class="dashboard-list"></div>
+            </div>
+        </section>
+
+        <section class="section alternate" id="examSection">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Résultats et notes</h2>
+                    <p>Suivi de tes performances par matière.</p>
+                </div>
+                <div id="examResults" class="dashboard-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu</p>
+        </div>
+    </footer>
+
+    <script>
+        const storageKeys = {
+            users: 'camereduUsers',
+            currentUser: 'camereduCurrentUser',
+            news: 'camereduNews',
+            messages: 'camereduMessages',
+            progress: 'camereduProgress'
+        };
+
+        function getStored(key, fallback) {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            try { return JSON.parse(raw); } catch { return fallback; }
+        }
+
+        function setStored(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        const currentUser = getStored(storageKeys.currentUser, null);
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        const dashboardTitle = document.getElementById('dashboardTitle');
+        const dashboardSubtitle = document.getElementById('dashboardSubtitle');
+        const publicationCount = document.getElementById('publicationCount');
+        const notificationCount = document.getElementById('notificationCount');
+        const messageCount = document.getElementById('messageCount');
+        const friendRequestCount = document.getElementById('friendRequestCount');
+        const universitySuggestionCount = document.getElementById('universitySuggestionCount');
+        const internshipCount = document.getElementById('internshipCount');
+        const examResultSummary = document.getElementById('examResultSummary');
+        const notificationsList = document.getElementById('notificationsList');
+        const universityList = document.getElementById('universityList');
+        const internshipList = document.getElementById('internshipList');
+        const examResults = document.getElementById('examResults');
+        const suggestedRegionText = document.getElementById('suggestedRegionText');
+        const viewProfileButton = document.getElementById('viewProfileButton');
+        const setupProfileButton = document.getElementById('setupProfileButton');
+        const logoutButton = document.getElementById('logoutButton');
+
+        const allNews = getStored(storageKeys.news, []);
+        const allMessages = getStored(storageKeys.messages, []);
+        const allProgress = getStored(storageKeys.progress, {});
+        const userProgress = allProgress[currentUser.email] || {};
+
+        const friendRequests = [
+            { name: 'Samuel', message: 'Veux se connecter pour discuter des filières.' },
+            { name: 'Amina', message: 'Intéressée par les mêmes universités que toi.' }
+        ];
+
+        const sampleNotifications = [
+            { text: 'Nouvelle annonce de stage disponible au campus local.', time: 'Il y a 1h' },
+            { text: 'Un nouveau message de conseils a été reçu.', time: 'Hier' },
+            { text: 'Résultats préliminaires publiés pour les examens du trimestre.', time: '2 jours' }
+        ];
+
+        const internships = [
+            { title: 'Stage académique en informatique', company: 'Université de Yaoundé II', location: 'Yaoundé', tag: 'Stage' },
+            { title: 'Recrutement stage technique', company: 'Institut de Technologie', location: 'Douala', tag: 'Recrutement' },
+            { title: 'Stage pratique en architecture', company: 'Cabinet de Topographie', location: 'Bafoussam', tag: 'Stage' }
+        ];
+
+        const universitySuggestions = [
+            { name: 'Université de Yaoundé I', type: 'Publique', note: 'Science, droit, économie' },
+            { name: 'Université de Douala', type: 'Publique', note: 'Ingénierie, médecine, gestion' },
+            { name: 'UCAC', type: 'Privée', note: 'Droit, gestion, ingénierie' },
+            { name: 'Université des Montagnes', type: 'Privée', note: 'Écologie, biologie, commerce' }
+        ];
+
+        const publications = allNews.filter(item => item.author === currentUser.name);
+        const incomingMessages = allMessages.filter(item => item.to === currentUser.email);
+
+        function getRegionText(region) {
+            if (!region) return 'Ta région';
+            return region;
+        }
+
+        function renderCards() {
+            publicationCount.textContent = `${publications.length} publication${publications.length > 1 ? 's' : ''}`;
+            notificationCount.textContent = `${sampleNotifications.length} nouvelles`;
+            messageCount.textContent = `${incomingMessages.length} message${incomingMessages.length > 1 ? 's' : ''}`;
+            friendRequestCount.textContent = `${friendRequests.length} demande${friendRequests.length > 1 ? 's' : ''}`;
+            universitySuggestionCount.textContent = `${universitySuggestions.length} recommandations`;
+            internshipCount.textContent = `${internships.length} opportunité${internships.length > 1 ? 's' : ''}`;
+
+            const subjects = Object.keys(userProgress);
+            if (subjects.length) {
+                const avg = Math.round(subjects.reduce((sum, key) => sum + Number(userProgress[key] || 0), 0) / subjects.length);
+                examResultSummary.textContent = `Moyenne ${avg}% sur ${subjects.length} matière(s)`;
+            } else {
+                examResultSummary.textContent = 'Pas encore de notes';
+            }
+        }
+
+        function renderNotifications() {
+            notificationsList.innerHTML = sampleNotifications.map(item => `
+        <article class="dashboard-list-item">
+          <strong>${item.text}</strong>
+          <span>${item.time}</span>
+        </article>
+      `).join('');
+        }
+
+        function renderUniversities() {
+            suggestedRegionText.textContent = `Suggestions basées sur : ${getRegionText(currentUser.region)}`;
+            universityList.innerHTML = universitySuggestions.map(item => `
+        <article class="card university-card">
+          <h3>${item.name}</h3>
+          <p>${item.type} · ${item.note}</p>
+        </article>
+      `).join('');
+        }
+
+        function renderInternships() {
+            internshipList.innerHTML = internships.map(item => `
+        <article class="dashboard-list-item">
+          <div>
+            <strong>${item.title}</strong>
+            <p>${item.company} — ${item.location}</p>
+          </div>
+          <span class="status-pill">${item.tag}</span>
+        </article>
+      `).join('');
+        }
+
+        function renderExamResults() {
+            if (!Object.keys(userProgress).length) {
+                examResults.innerHTML = '<p>Aucune note enregistrée pour le moment.</p>';
+                return;
+            }
+            examResults.innerHTML = Object.entries(userProgress).map(([subject, score]) => `
+        <article class="dashboard-list-item">
+          <div><strong>${subject}</strong></div>
+          <span>${score}%</span>
+        </article>
+      `).join('');
+        }
+
+        function init() {
+            dashboardTitle.textContent = `Bonjour ${currentUser.name.split(' ')[0] || currentUser.name} !`;
+            dashboardSubtitle.textContent = `Bienvenue dans ton espace personnalisé. Voici les dernières informations et opportunités proches de toi.`;
+            renderCards();
+            renderNotifications();
+            renderUniversities();
+            renderInternships();
+            renderExamResults();
+        }
+
+        viewProfileButton?.addEventListener('click', () => { window.location.href = 'profile.html'; });
+        setupProfileButton?.addEventListener('click', () => { window.location.href = 'profile.html'; });
+        logoutButton?.addEventListener('click', () => {
+            localStorage.removeItem(storageKeys.currentUser);
+            window.location.href = 'login.html';
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

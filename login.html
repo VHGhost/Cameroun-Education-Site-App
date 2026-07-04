@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexion — CamerEdu</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" sizes="64x64" type="image/png" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo CamerEdu">
+                        <rect x="6" y="10" width="52" height="44" rx="14" fill="#006b3f" stroke="#fcd116"
+                            stroke-width="4" />
+                        <path d="M18 22c6-3 14-3 14-3s8 0 14 3" fill="none" stroke="#fcd116" stroke-width="4"
+                            stroke-linecap="round" />
+                        <path d="M18 22v24s8-5 14-5 14 5 14 5V22" fill="none" stroke="#fcd116" stroke-width="4"
+                            stroke-linecap="round" />
+                        <path d="M32 20v24" stroke="#ce1126" stroke-width="4" stroke-linecap="round" />
+                        <path d="M22 28l6-6 6 6" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M42 28l6-6 6 6" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="brand-text">CamerEdu</span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero" id="login-hero">
+            <div class="container hero-content">
+                <h1>Connecte-toi à ton compte</h1>
+                <p>Accède à tes ressources personnalisées et suit ta progression.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="auth-card">
+                    <form id="loginForm" name="login" method="POST" novalidate>
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" name="email" placeholder="Votre email" required />
+
+                        <label for="loginPassword">Mot de passe</label>
+                        <input type="password" id="loginPassword" name="password" placeholder="Votre mot de passe"
+                            required />
+
+                        <button type="submit" class="button primary" style="width: 100%; margin-top: 1.5rem;">Se
+                            connecter</button>
+
+                        <div class="form-status" id="loginStatus" role="status" aria-live="polite"></div>
+                    </form>
+
+                    <div class="auth-divider">
+                        <span>ou</span>
+                    </div>
+
+                    <button type="button" class="button secondary" style="width: 100%;"
+                        onclick="location.href='signup.html'">
+                        Créer un compte
+                    </button>
+
+                    <p style="text-align: center; color: var(--muted); margin-top: 1.5rem; font-size: 0.9rem;">
+                        <a href="index.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">←
+                            Retour à l'accueil</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu — Site éducatif pour les élèves de terminale et les étudiants mal orientés au Cameroun.
+            </p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginStatus = document.getElementById('loginStatus');
+        const themeToggle = document.getElementById('themeToggle');
+
+        if (themeToggle) {
+            const storedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const initialTheme = storedTheme || (prefersDark ? 'dark' : 'light');
+            document.body.classList.add(initialTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const nextTheme = document.body.classList.contains('dark') ? 'light' : 'dark';
+                document.body.classList.remove('light', 'dark');
+                document.body.classList.add(nextTheme);
+                localStorage.setItem('theme', nextTheme);
+            });
+        }
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                if (!loginForm.checkValidity()) {
+                    loginForm.reportValidity();
+                    return;
+                }
+
+                const email = document.getElementById('loginEmail')?.value || '';
+                const password = document.getElementById('loginPassword')?.value || '';
+
+                if (loginStatus) {
+                    loginStatus.textContent = 'Connexion en cours...';
+                    loginStatus.className = 'form-status show';
+                }
+
+                // Validation locale: vérifier les utilisateurs enregistrés
+                setTimeout(() => {
+                    const users = JSON.parse(localStorage.getItem('camereduUsers') || '[]');
+                    const found = users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+                    if (!found || !found.password) {
+                        if (loginStatus) {
+                            loginStatus.textContent = 'Email ou mot de passe invalide.';
+                            loginStatus.className = 'form-status error show';
+                        }
+                        return;
+                    }
+
+                    // simple validation du mot de passe
+                    if (found.password !== password) {
+                        if (loginStatus) {
+                            loginStatus.textContent = 'Email ou mot de passe invalide.';
+                            loginStatus.className = 'form-status error show';
+                        }
+                        return;
+                    }
+
+                    // réussite
+                    localStorage.setItem('camereduCurrentUser', JSON.stringify({ name: found.name, email: found.email, region: found.region || '' }));
+
+                    if (loginStatus) {
+                        loginStatus.textContent = 'Connexion réussie ! Redirection...';
+                        loginStatus.className = 'form-status success show';
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 800);
+                }, 600);
+            });
+        }
+    </script>
+</body>
+
+</html>

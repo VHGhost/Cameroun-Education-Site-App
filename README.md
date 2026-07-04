@@ -48,5 +48,28 @@ Après le premier déploiement :
 3. Vérifiez que le formulaire `contact` apparaît.
 4. Testez l’envoi depuis le site et vérifiez la soumission dans Netlify.
 
+## Option Firebase / Auth + Firestore
+Ce site supporte Firebase en option pour activer l’authentification et stocker les actualités/messages dans Firestore.
+
+1. Créez un projet Firebase sur https://console.firebase.google.com.
+2. Activez Authentication → Sign-in method → Email/Password.
+3. Activez Firestore Database en mode test (ou configurez les règles de sécurité appropriées).
+4. Ajoutez votre configuration Firebase dans `index.html` avant `firebase-init.js` :
+   ```html
+   <script>
+     window.FIREBASE_CONFIG = {
+       apiKey: "YOUR_API_KEY",
+       authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+       projectId: "YOUR_PROJECT_ID",
+       storageBucket: "YOUR_PROJECT_ID.appspot.com",
+       messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+       appId: "YOUR_APP_ID"
+     };
+   </script>
+   ```
+5. `firebase-init.js` initialise Firebase automatiquement si `window.FIREBASE_CONFIG` est présent.
+
+Si Firebase n’est pas configuré, le site conserve un fonctionnement local avec `localStorage` et continue d’autoriser l’inscription, la connexion, les actualités et les messages de manière prototype.
+
 ## Remarque
 Si Netlify ne détecte pas le formulaire immédiatement, faites une soumission test depuis le site déployé. Le formulaire doit être visible dans le dashboard Netlify après une première soumission.

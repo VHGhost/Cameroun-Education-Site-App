@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mon Profil — CamerEdu</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">← Retour</a>
+            <h1>Mon profil</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="section">
+            <h2>Informations du compte</h2>
+            <div id="notLogged" class="community-notice">Connecte-toi sur la page principale pour accéder à ton profil.
+            </div>
+            <div id="profileHeader" class="profile-header hidden">
+                <div class="profile-avatar-wrapper">
+                    <img id="profilePhotoPreview" class="profile-avatar hidden" alt="Photo de profil">
+                    <div id="profilePhotoPlaceholder" class="profile-avatar placeholder">Aucune photo</div>
+                </div>
+                <div class="profile-bio">
+                    <p id="profileBioText"></p>
+                </div>
+            </div>
+            <form id="profileForm" class="community-form hidden">
+                <label>Nom d'utilisateur</label>
+                <input id="profileName" type="text" required>
+                <label>Email</label>
+                <input id="profileEmail" type="email" required>
+                <label for="profilePhotoInput">Photo de profil</label>
+                <input id="profilePhotoInput" type="file" accept="image/*">
+                <label>Description courte</label>
+                <textarea id="profileDescription" rows="3"
+                    placeholder="Parle de toi, de tes forces et de tes objectifs"></textarea>
+                <label>Filière d'intérêt</label>
+                <input id="profileBranch" type="text" placeholder="Ex: Génie logiciel, Médecine, Droit">
+                <label>Domaine le plus fort</label>
+                <input id="profileStrong" type="text" placeholder="Ex: Mathématiques, Informatique">
+                <label>Domaine le moins fort</label>
+                <input id="profileWeak" type="text" placeholder="Ex: Littérature, Arts">
+                <label>Nouveau mot de passe (laisser vide pour conserver)</label>
+                <input id="profilePassword" type="password">
+                <div class="form-actions">
+                    <button id="saveProfile" class="button primary">Enregistrer</button>
+                    <button id="deleteAccount" class="button tertiary">Supprimer le compte</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="section" id="dashboard">
+            <h2>Tableau de bord étudiant</h2>
+            <p>Suivi de progression et notes (prototype local).</p>
+            <form id="dashboardForm" class="community-form">
+                <label>Sujet / Matière</label>
+                <input id="subjectName" type="text" placeholder="Ex: Mathématiques" required>
+                <label>Note (0-100)</label>
+                <input id="subjectScore" type="number" min="0" max="100" required>
+                <div class="form-actions">
+                    <button id="addScore" class="button primary">Ajouter / Mettre à jour</button>
+                </div>
+            </form>
+            <div id="progressSummary"></div>
+            <div id="scoresList"></div>
+        </section>
+        <section class="section">
+            <h2>Mes publications</h2>
+            <div id="myPosts"></div>
+        </section>
+
+        <section class="section">
+            <h2>Mes messages</h2>
+            <div id="myMessages"></div>
+        </section>
+
+        <section class="section">
+            <h2>Mes abonnés</h2>
+            <ul id="myFollowers"></ul>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">© 2026 CamerEdu</div>
+    </footer>
+
+    <script src="profile.js"></script>
+</body>
+
+</html>

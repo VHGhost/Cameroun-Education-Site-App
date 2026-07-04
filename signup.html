@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S'inscrire — CamerEdu</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" sizes="64x64" type="image/png" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">← Retour</a>
+            <h1>Créer un compte</h1>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section">
+            <div class="container">
+                <div class="auth-card">
+                    <form id="signupForm" name="signup" method="POST" novalidate>
+                        <label for="signupName">Nom complet</label>
+                        <input type="text" id="signupName" name="name" placeholder="Ton nom complet" required />
+
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" name="email" placeholder="Ton email" required />
+
+                        <label for="signupClass">Classe</label>
+                        <select id="signupClass" name="class" required>
+                            <option value="">Sélectionne ta classe</option>
+                            <option value="terminale">Terminale</option>
+                            <option value="bac1">Bac+1</option>
+                            <option value="bac2">Bac+2</option>
+                            <option value="bac3">Bac+3</option>
+                        </select>
+
+                        <label for="signupSchool">Établissement</label>
+                        <input type="text" id="signupSchool" name="school" placeholder="Nom de ton établissement"
+                            required />
+
+                        <label for="signupRegion">Région</label>
+                        <input type="text" id="signupRegion" name="region" placeholder="Région ou ville" required />
+
+                        <label for="signupPassword">Mot de passe</label>
+                        <input type="password" id="signupPassword" name="password" placeholder="Mot de passe"
+                            required />
+
+                        <button type="submit" class="button primary"
+                            style="width:100%; margin-top:1.25rem;">S'inscrire</button>
+
+                        <div class="form-status" id="signupStatus" role="status" aria-live="polite"></div>
+                    </form>
+
+                    <p style="text-align:center; margin-top:1rem; color:var(--muted);">Tu as déjà un compte ? <a
+                            href="login.html">Se connecter</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu</p>
+        </div>
+    </footer>
+
+    <script>
+        const signupForm = document.getElementById('signupForm');
+        const signupStatus = document.getElementById('signupStatus');
+
+        if (signupForm) {
+            signupForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                if (!signupForm.checkValidity()) {
+                    signupForm.reportValidity();
+                    return;
+                }
+
+                const name = document.getElementById('signupName')?.value || '';
+                const email = document.getElementById('signupEmail')?.value || '';
+
+                if (signupStatus) {
+                    signupStatus.textContent = 'Création du compte...';
+                    signupStatus.className = 'form-status show';
+                }
+
+                // Validation et sauvegarde locale en utilisant les clés du profil
+                setTimeout(() => {
+                    const users = JSON.parse(localStorage.getItem('camereduUsers') || '[]');
+                    const existing = users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+                    if (existing) {
+                        if (signupStatus) {
+                            signupStatus.textContent = 'Un compte existe déjà avec cet email.';
+                            signupStatus.className = 'form-status error show';
+                        }
+                        return;
+                    }
+
+                    const userClass = document.getElementById('signupClass')?.value || '';
+                    const school = document.getElementById('signupSchool')?.value || '';
+                    const region = document.getElementById('signupRegion')?.value || '';
+
+                    const newUser = {
+                        name,
+                        email,
+                        password: document.getElementById('signupPassword')?.value || '',
+                        'class': userClass,
+                        school,
+                        region
+                    };
+                    users.push(newUser);
+                    localStorage.setItem('camereduUsers', JSON.stringify(users));
+                    localStorage.setItem('camereduCurrentUser', JSON.stringify({ name, email, region }));
+
+                    if (signupStatus) {
+                        signupStatus.textContent = 'Compte créé, redirection vers la configuration du profil...';
+                        signupStatus.className = 'form-status success show';
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 900);
+                }, 800);
+            });
+        }
+    </script>
+</body>
+
+</html>

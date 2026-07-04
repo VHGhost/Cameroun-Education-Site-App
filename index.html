@@ -30,56 +30,171 @@
         </span>
         <span class="brand-text">CamerEdu</span>
       </a>
-      <div class="search-wrapper">
-        <label for="siteSearch" class="sr-only">Recherche</label>
-        <input type="search" id="siteSearch" placeholder="Rechercher" aria-label="Recherche sur le site" />
-      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-controls="siteNav"
+        aria-expanded="false">☰</button>
       <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
-      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu">☰</button>
-      <nav class="site-nav" id="siteNav">
+      <a class="button tertiary login-link" href="login.html">Connexion</a>
+      <nav class="site-nav" id="siteNav" role="navigation" aria-label="Menu principal">
+        <a href="#home">Accueil</a>
         <a href="#filiere">Filières</a>
-        <a href="#ressources">Ressources</a>
         <a href="#orientation">Orientation</a>
         <a href="#quiz">Quiz</a>
+        <a href="#actualites">Actualités</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero" id="home">
       <div class="container hero-content">
-        <h1>L'orientation ton avenir future c'est maintenant alors saisi cette opportunité.</h1>
-        <p>Ressources gratuites pour élèves en Terminale et étudiants universitaires mal orientés, avec cours, sujets,
-          fiches et conseils qui vous permettra de vous orientez voir vous appretez pour vos filière pour un avenir
-          meilleur et audacieux.</p>
+        <h1>Orientation claire pour ton avenir au Cameroun.</h1>
+        <p>Des ressources structurées pour la terminale et les études supérieures : filières, universités, quiz et
+          conseils pratiques.</p>
         <div class="hero-actions">
           <a class="button primary" href="#filiere">Découvrir les filières</a>
-          <a class="button secondary" href="#orientation">Conseils d’orientation</a>
+          <a class="button secondary" href="#orientation">Voir les conseils</a>
         </div>
       </div>
     </section>
+
 
     <section class="section" id="filiere">
       <div class="container">
         <h2>Filières et parcours</h2>
         <p>Choisissez la filière correspondant à votre terminale ou votre projet d’études supérieures.</p>
-        <div class="card-grid">
-          <article class="card">
+        <div class="filiere-controls">
+          <label for="levelFilter">Niveau</label>
+          <select id="levelFilter">
+            <option value="all">Tous</option>
+            <option value="terminale">Terminale</option>
+            <option value="bac1">Bac+1</option>
+            <option value="bac2">Bac+2</option>
+            <option value="bac3">Bac+3</option>
+          </select>
+          <label for="areaFilter">Domaine</label>
+          <select id="areaFilter">
+            <option value="all">Tous</option>
+            <option value="sciences">Sciences</option>
+            <option value="sociales">Sociales</option>
+            <option value="litteraire">Littéraire</option>
+            <option value="technique">Technique</option>
+          </select>
+          <label for="languageFilter">Langue</label>
+          <select id="languageFilter">
+            <option value="all">Toutes</option>
+            <option value="francophone">Francophone</option>
+            <option value="anglophone">Anglophone</option>
+          </select>
+        </div>
+        <div class="card-grid" id="filiereCards">
+          <article class="card" data-level="terminale" data-area="sciences">
             <h3>Sciences Expérimentales</h3>
             <p>Cours, exercices et sujets de Maths, Physique, Chimie et Sciences de la Vie.</p>
           </article>
-          <article class="card">
+          <article class="card" data-level="terminale" data-area="sociales">
             <h3>Sciences Sociales</h3>
             <p>Fiches, résumés et méthodologie pour Histoire-Géo, Philo et SES.</p>
           </article>
-          <article class="card">
+          <article class="card" data-level="terminale" data-area="litteraire">
             <h3>Littéraire</h3>
             <p>Fiches de français, anglais, littérature et techniques de dissertation.</p>
           </article>
-          <article class="card">
+          <article class="card" data-level="bac1" data-area="technique">
             <h3>Technologique & Professionnelle</h3>
             <p>Ressources adaptées aux séries techniques et aux formations professionnelles.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 2.5rem;">Terminale francophone</h3>
+        <div class="card-grid">
+          <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
+            <h3>Terminale A</h3>
+            <p>Mathématiques, Français, Philosophie, Géographie et Langues.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
+            <h3>Terminale C</h3>
+            <p>Sciences de la Vie, Chimie, Physique, Mathématiques et Biologie.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
+            <h3>Terminale D</h3>
+            <p>Économie, Sociologie, Mathématiques et Sciences Sociales.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
+            <h3>Terminale E</h3>
+            <p>Gestion, Comptabilité, Économie et Techniques commerciales.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
+            <h3>Terminale TI</h3>
+            <p>Techniques industrielles, mécanique, électronique et technologie appliquée.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
+            <h3>Terminale SES</h3>
+            <p>Sciences Économiques et Sociales, gestion et droit.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 2.5rem;">Terminale anglophone</h3>
+        <div class="card-grid">
+          <article class="card" data-level="terminale" data-area="all" data-lang="anglophone">
+            <h3>General Science</h3>
+            <p>Biology, Chemistry, Physics, Maths and Integrated Science.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="anglophone">
+            <h3>Commercial</h3>
+            <p>Business, Economics, Accounting and Commerce studies.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="anglophone">
+            <h3>Arts</h3>
+            <p>English Literature, History, Social Studies and Languages.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="anglophone">
+            <h3>Technical</h3>
+            <p>Technical subjects, Engineering Technology and practical skills.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="anglophone">
+            <h3>Science & Lab</h3>
+            <p>Experimental science, laboratory practice and practical chemistry.</p>
+          </article>
+          <article class="card" data-level="terminale" data-area="all" data-lang="anglophone">
+            <h3>Social Science</h3>
+            <p>Economics, Government, Geography and development studies.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 2.5rem;">Filières universitaires</h3>
+        <div class="card-grid">
+          <article class="card" data-level="bac1" data-area="sciences">
+            <h3>Médecine</h3>
+            <p>Parcours en santé, pharmacie, soins infirmiers et sciences biomédicales.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="technique">
+            <h3>Génie logiciel</h3>
+            <p>Dev, programmation, systèmes d'information et architecture logicielle.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="technique">
+            <h3>Topographie</h3>
+            <p>Géomatique, mesures de terrain, cartographie et instrumentation topographique.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="sciences">
+            <h3>Physique</h3>
+            <p>Physique fondamentale, optique, astrophysique et recherche expérimentale.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="sciences">
+            <h3>Droit</h3>
+            <p>Études juridiques, droit civil, droit pénal et préparation aux carrières juridiques.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="technique">
+            <h3>Architecture</h3>
+            <p>Création, dessin technique, construction et aménagement du territoire.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="technique">
+            <h3>Ingénierie civile</h3>
+            <p>Structures, matériaux, travaux publics et gestion de projets de construction.</p>
+          </article>
+          <article class="card" data-level="bac1" data-area="sciences">
+            <h3>Sciences informatiques</h3>
+            <p>Algorithmes, réseaux, intelligence artificielle et cybersécurité.</p>
           </article>
         </div>
       </div>
@@ -135,8 +250,109 @@
           <p>Testez vos connaissances et suivez votre progression.</p>
           <button class="button primary" id="startQuiz">Lancer le quiz</button>
         </div>
+        <div id="quizPanel" class="quiz-panel hidden">
+          <div class="quiz-status">
+            <span id="quizQuestionNumber"></span>
+            <span id="quizScore"></span>
+          </div>
+          <div id="quizQuestion" class="quiz-question"></div>
+          <div id="quizAnswers" class="quiz-choices"></div>
+          <div class="quiz-controls">
+            <button id="nextQuizBtn" class="button secondary hidden">Question suivante</button>
+            <button id="restartQuizBtn" class="button tertiary hidden">Recommencer</button>
+          </div>
+          <div id="quizResult" class="quiz-result" aria-live="polite"></div>
+        </div>
       </div>
     </section>
+
+    <section class="section alternate" id="actualites">
+      <div class="container">
+        <h2>Actualités CamerEdu</h2>
+        <p>Retrouvez les dernières nouvelles, conseils et annonces pour les étudiants camerounais.</p>
+        <div class="news-feed" id="newsFeed"></div>
+      </div>
+    </section>
+
+    <section class="section" id="universites">
+      <div class="container university-section">
+        <h2>Universités du Cameroun</h2>
+        <p>Répertoire des établissements publics et privés. Choisis selon ton projet d'études.</p>
+
+        <h3>Universités publiques</h3>
+        <div class="card-grid public-grid" id="universityGrid">
+          <article class="card university-card">
+            <h3>Université de Yaoundé I</h3>
+            <p>Sciences juridiques et politiques, économie, sciences.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Douala</h3>
+            <p>Sciences économiques, ingénierie, médecine et gestion.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Dschang</h3>
+            <p>Agronomie, sciences naturelles, foresterie et sciences humaines.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Ngaoundéré</h3>
+            <p>Sciences de l’éducation, technologie, médecine vétérinaire et agriculture.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Buea</h3>
+            <p>Science et technologie, droit, lettres, business et sciences sociales.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Maroua</h3>
+            <p>Sciences humaines, gestion, développement rural et environnement.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Yaoundé II</h3>
+            <p>Économie, relations internationales, sciences politiques et droit.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Bertoua</h3>
+            <p>Sciences de la santé, sciences de l’éducation et technologies.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université de Bamenda</h3>
+            <p>Sciences humaines, technologie, management et communication.</p>
+          </article>
+        </div>
+
+        <h3>Universités privées</h3>
+        <div class="card-grid private-grid">
+          <article class="card university-card">
+            <h3>Université Catholique d'Afrique Centrale (UCAC)</h3>
+            <p>Programmes en droit, gestion, sciences sociales et ingénierie (privée).</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université des Montagnes</h3>
+            <p>Formation axée sur les sciences de la vie, environnement et commerce.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Université Internationale de Bamenda (IUB)</h3>
+            <p>Business, sciences informatiques, management, langue et communication.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Evangelical University of Cameroon</h3>
+            <p>Sciences humaines, éducation, gestion et technologie.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Institut Catholique de Yaoundé</h3>
+            <p>Sciences sociales, commerce, droit et administration publique.</p>
+          </article>
+          <article class="card university-card">
+            <h3>St. Monica University</h3>
+            <p>Programmes en santé, sciences de gestion et sciences appliquées.</p>
+          </article>
+          <article class="card university-card">
+            <h3>Institut Privé de Technologie</h3>
+            <p>Programmes techniques, ingénierie et professionnalisants.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
 
     <section class="section" id="contact">
       <div class="container contact-card">
@@ -158,10 +374,17 @@
           <label for="message">Message</label>
           <textarea id="message" name="message" rows="4" placeholder="Votre message" required></textarea>
           <button type="submit" class="button primary">Envoyer</button>
-          <div class="form-status" id="formStatus" aria-live="polite"></div>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
         </form>
       </div>
     </section>
+  </main>
+
+  <section class="section signup-note">
+    <div class="container">
+      <p>Pas encore de compte ? <a href="signup.html">S'inscrire</a></p>
+    </div>
+  </section>
   </main>
 
   <footer class="site-footer">

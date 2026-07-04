@@ -2,8 +2,32 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const port = process.env.PORT || 8080;
+const DEFAULT_PORT = Number(process.env.PORT) || 8080;
+let port = DEFAULT_PORT;
 const root = path.resolve(__dirname);
+
+function getCandidatePaths(requestUrl) {
+    const pathname = new URL(requestUrl, 'http://localhost').pathname;
+    const cleanPath = decodeURIComponent(pathname).replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '');
+
+    if (!cleanPath || pathname === '/') {
+        return [path.join(root, 'index.html')];
+    }
+
+    const candidates = [path.join(root, cleanPath)];
+
+    if (!path.extname(cleanPath)) {
+        candidates.push(path.join(root, `${cleanPath}.html`));
+        candidates.push(path.join(root, cleanPath, 'index.html'));
+    }
+
+    if (cleanPath === 'favicon.ico') {
+        candidates.push(path.join(root, 'favicon.png'));
+        candidates.push(path.join(root, 'favicon.svg'));
+    }
+
+    return candidates;
+}
 
 function contentType(file) {
     const ext = path.extname(file).toLowerCase();
@@ -23,46 +47,69 @@ function contentType(file) {
 }
 
 const server = http.createServer((req, res) => {
-    const safeSuffix = path.normalize(req.url.split('?')[0]).replace(/^\/+/, '');
-    let filePath = path.join(root, safeSuffix);
+    const candidatePaths = getCandidatePaths(req.url);
 
-    if (req.url === '/' || req.url === '') {
-        filePath = path.join(root, 'index.html');
-    }
-
-    fs.stat(filePath, (err, stats) => {
-        if (err) {
+    function serveNextCandidate(index) {
+        if (index >= candidatePaths.length) {
             res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
             res.end('404 Not Found');
             return;
         }
 
-        if (stats.isDirectory()) {
-            const indexFile = path.join(filePath, 'index.html');
-            fs.access(indexFile, fs.constants.R_OK, (err2) => {
-                if (err2) {
-                    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-                    res.end('403 Forbidden');
-                } else {
-                    fs.createReadStream(indexFile).pipe(res);
-                }
-            });
-            return;
-        }
+        const filePath = candidatePaths[index];
 
-        res.writeHead(200, { 'Content-Type': contentType(filePath) });
-        fs.createReadStream(filePath).pipe(res);
-    });
+        fs.stat(filePath, (err, stats) => {
+            if (err) {
+                serveNextCandidate(index + 1);
+                return;
+            }
+
+            if (stats.isDirectory()) {
+                const indexFile = path.join(filePath, 'index.html');
+                fs.access(indexFile, fs.constants.R_OK, (err2) => {
+                    if (err2) {
+                        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+                        res.end('403 Forbidden');
+                    } else {
+                        res.writeHead(200, { 'Content-Type': contentType(indexFile) });
+                        fs.createReadStream(indexFile).pipe(res);
+                    }
+                });
+                return;
+            }
+
+            res.writeHead(200, { 'Content-Type': contentType(filePath) });
+            fs.createReadStream(filePath).pipe(res);
+        });
+    }
+
+    serveNextCandidate(0);
 });
 
+function logServerAddress() {
+    console.log(`Serving ${root}`);
+    console.log(`App is available at http://localhost:${port}`);
+    console.log('Open this URL in your browser to view the site.');
+}
+
 server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+        console.error(`Server error: port ${port} already in use.`);
+        if (process.env.PORT || port !== DEFAULT_PORT) {
+            console.error('No alternate port will be used when PORT is explicitly set.');
+            process.exit(1);
+        }
+        port += 1;
+        console.log(`Trying alternate port ${port}...`);
+        setTimeout(() => server.listen(port), 100);
+        return;
+    }
+
     console.error('Server error:', err.message);
     process.exit(1);
 });
 
-server.listen(port, () => {
-    console.log(`Serving ${root} at http://localhost:${port}`);
-});
+server.listen(port, logServerAddress);
 
 // Graceful shutdown on Ctrl+C
 process.on('SIGINT', () => {
