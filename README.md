@@ -10,11 +10,16 @@ Ce projet est un site statique simple conçu pour les élèves de terminale et l
 
 ## Exécution locale
 1. Ouvrez le dossier `CameroonTerminaleSite`.
-2. Ouvrez `index.html` dans un navigateur web, ou utilisez le serveur local :
+2. Démarrage (option recommandé) : installez les dépendances puis lancez le serveur :
+   ```bash
+   npm install
+   npm start
+   ```
+   Ou lancez directement le serveur :
    ```bash
    node server.js
    ```
-3. Ouvrez `http://localhost:8080` dans votre navigateur.
+3. Ouvrez `http://localhost:8080` dans votre navigateur. Le serveur sert le contenu du dossier `public/`.
 
 ## Déploiement GitHub
 1. Créez un dépôt sur GitHub.

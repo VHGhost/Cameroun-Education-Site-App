@@ -4,7 +4,7 @@ const path = require('path');
 
 const DEFAULT_PORT = Number(process.env.PORT) || 8080;
 let port = DEFAULT_PORT;
-const root = path.resolve(__dirname);
+const root = path.resolve(__dirname, 'public');
 
 function getCandidatePaths(requestUrl) {
     const pathname = new URL(requestUrl, 'http://localhost').pathname;
