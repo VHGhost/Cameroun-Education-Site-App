@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { spawn } = require('child_process');
 
 const DEFAULT_PORT = Number(process.env.PORT) || 8080;
 let port = DEFAULT_PORT;
@@ -86,10 +87,31 @@ const server = http.createServer((req, res) => {
     serveNextCandidate(0);
 });
 
+function openBrowser(url) {
+    let command;
+    let args;
+
+    if (process.platform === 'win32') {
+        command = 'cmd.exe';
+        args = ['/c', 'start', '', url];
+    } else if (process.platform === 'darwin') {
+        command = 'open';
+        args = [url];
+    } else {
+        command = 'xdg-open';
+        args = [url];
+    }
+
+    const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+    child.unref();
+}
+
 function logServerAddress() {
+    const url = `http://localhost:${port}`;
     console.log(`Serving ${root}`);
-    console.log(`App is available at http://localhost:${port}`);
+    console.log(`App is available at ${url}`);
     console.log('Open this URL in your browser to view the site.');
+    openBrowser(url);
 }
 
 server.on('error', (err) => {
