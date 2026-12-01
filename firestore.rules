@@ -6,6 +6,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isModerator() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     function likePath(postId, uid) {
       return /databases/$(database)/documents/posts/$(postId)/likes/$(uid);
     }
@@ -39,7 +44,8 @@ service cloud.firestore {
         && request.resource.data.mediaName is string
         && request.resource.data.mediaLocalOnly is bool;
 
-      allow update: if signedIn()
+      allow update: if (
+        signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'shareCount'])
         && (
           (
@@ -58,7 +64,20 @@ service cloud.firestore {
             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareCount'])
             && request.resource.data.shareCount == resource.data.shareCount + 1
           )
-        );
+        )
+      ) || (
+        isModerator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'text', 'moderatedBy', 'moderatedAt'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+          'title', 'text', 'moderatedBy', 'moderatedAt'
+        ])
+        && request.resource.data.title == 'Publication masquée'
+        && request.resource.data.text == 'Cette publication a été masquée après examen d’un signalement.'
+        && request.resource.data.moderatedBy == request.auth.uid
+        && request.resource.data.moderatedAt == request.time
+      );
 
       allow delete: if false;
 
@@ -75,7 +94,8 @@ service cloud.firestore {
       }
 
       match /comments/{commentId} {
-        allow read: if signedIn();
+        allow read: if signedIn()
+          && !get(/databases/$(database)/documents/posts/$(postId)).data.keys().hasAny(['moderatedAt']);
         allow create: if signedIn()
           && exists(/databases/$(database)/documents/posts/$(postId))
           && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'text', 'createdAt'])
@@ -282,6 +302,7 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow create: if signedIn()
+        && reportId == request.auth.uid + '_' + request.resource.data.postId
         && request.resource.data.keys().hasOnly(['reporterUid', 'postId', 'reason', 'status', 'createdAt'])
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.postId is string
@@ -291,8 +312,24 @@ service cloud.firestore {
         && request.resource.data.reason.size() <= 300
         && request.resource.data.status == 'open'
         && request.resource.data.createdAt == request.time;
-      allow read: if signedIn() && resource.data.reporterUid == request.auth.uid;
-      allow update, delete: if false;
+      allow read: if signedIn()
+        && (resource.data.reporterUid == request.auth.uid || isModerator());
+      allow update: if isModerator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewerUid', 'reviewedAt'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+          'status', 'reviewerUid', 'reviewedAt'
+        ])
+        && request.resource.data.status in ['action_taken', 'dismissed']
+        && request.resource.data.reviewerUid == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
     }
   }
 }

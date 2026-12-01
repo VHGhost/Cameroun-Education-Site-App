@@ -21,7 +21,7 @@ Ce projet est un site statique simple conçu pour les élèves de terminale et l
    ```
 3. Ouvrez `http://localhost:8080` dans votre navigateur. Le serveur sert le contenu du dossier `public/` et l’API sécurisée d’EducIA.
 
-EducIA fonctionne actuellement en mode guidé local, sans clé ni API payante. Les réponses s’appuient sur des règles et des repères intégrés au navigateur; les questions, l’historique et les données de personnalisation ne sont pas envoyés à OpenAI. Une API serveur OpenAI optionnelle reste dans le projet pour une activation ultérieure. Avant de la réactiver, créez une clé dans la plateforme OpenAI, définissez un budget et stockez la clé uniquement dans l’environnement serveur sous `OPENAI_API_KEY` — jamais dans `public/`, Git ou le navigateur. Les tests locaux s’exécutent avec `npm test`.
+EducIA fonctionne actuellement en mode guidé local, sans clé ni API payante. Ses repères couvrent notamment les filières, les admissions, les bourses et la préparation aux examens; les réponses demandent de vérifier les critères auprès des établissements officiels. Les questions, l’historique et les données de personnalisation ne sont pas envoyés à OpenAI. Une API serveur OpenAI optionnelle reste dans le projet pour une activation ultérieure. Avant de la réactiver, créez une clé dans la plateforme OpenAI, définissez un budget et stockez la clé uniquement dans l’environnement serveur sous `OPENAI_API_KEY` — jamais dans `public/`, Git ou le navigateur. Les tests locaux s’exécutent avec `npm test`.
 
 ## Déploiement GitHub
 1. Créez un dépôt sur GitHub.
@@ -59,7 +59,7 @@ Le projet Firebase `cameredu-cm` et son application Web sont configurés dans `p
 
 Servez le site via `npm start` ou un hébergement HTTPS (pas `file://`). Dans Firebase Authentication, ajoutez `localhost` et le domaine de production à **Authorized domains** avant de déployer. Google et Apple ne sont pas activés : le compte Apple Developer nécessaire à Apple Sign-In n’est pas configuré, et l’adresse d’assistance publique requise par Google Sign-In n’a pas été fournie.
 
-La configuration Web Firebase, y compris `apiKey`, est destinée à être chargée côté navigateur et n’est pas une clé de compte de service. Restreignez cette clé aux domaines/API nécessaires dans Google Cloud; ne placez jamais de clé privée de compte de service dans `public/`.
+La configuration Web Firebase, y compris `apiKey`, est destinée à être chargée côté navigateur et n’est pas une clé de compte de service. Restreignez cette clé aux domaines/API nécessaires dans Google Cloud; ne placez jamais de clé privée de compte de service dans `public/`. Netlify exclut cette seule variable publique du scan des secrets via `SECRETS_SCAN_OMIT_KEYS`; les autres secrets continuent d’être analysés.
 
 Les anciens comptes de démonstration `localStorage` ne sont pas transférés : leurs utilisateurs doivent créer un compte Firebase. Les mots de passe locaux ne sont plus utilisés et sont supprimés du stockage du navigateur.
 
@@ -69,7 +69,7 @@ Cloud Firestore est configuré en édition Standard dans la région `africa-sout
 
 Pour republier les règles après une modification, utilisez `npx firebase-tools deploy --only firestore:rules --project cameredu-cm` depuis le dossier du projet.
 
-Les anciennes publications locales de l’utilisateur connecté sont importées automatiquement lors de sa première visite du fil. Les réactions et commentaires historiques ne sont pas importés, car leur auteur ne peut pas être vérifié à partir de l’ancien stockage local. Les publications peuvent être signalées; les signalements sont conservés dans `reports` et doivent être examinés par l’administrateur du projet dans la console Firebase.
+Les anciennes publications locales de l’utilisateur connecté sont importées automatiquement lors de sa première visite du fil. Les réactions et commentaires historiques ne sont pas importés, car leur auteur ne peut pas être vérifié à partir de l’ancien stockage local. Les publications peuvent être signalées et examinées dans `moderation.html`. Pour désigner un modérateur, le propriétaire du projet crée manuellement un document `admins/<Firebase Auth UID>` dans Firestore (les écritures client sur cette collection sont interdites), puis publie les règles mises à jour avec la commande ci-dessus. Le tableau permet de masquer le texte et le titre d’une publication signalée ou de classer le signalement sans suite; la modification reste limitée aux modérateurs vérifiés par les règles Firestore.
 
 Les messages privés et leurs notifications sont accessibles uniquement aux participants et au destinataire. Les notifications incluent les messages, J’aime et commentaires. Le partage Instagram copie le texte et le lien afin que l’utilisateur les colle dans Instagram; aucune publication automatique ou synchronisation Meta n’est activée.
 

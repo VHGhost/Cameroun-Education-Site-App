@@ -1026,6 +1026,36 @@ body.reduce-motion *::after {
   min-height: 0;
 }
 
+.moderation-notice {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 4px solid var(--primary);
+  border-radius: 0.75rem;
+  background: rgba(0, 107, 63, 0.07);
+  color: var(--muted);
+}
+
+.moderation-report {
+  margin: 1rem 0;
+}
+
+.moderation-report h2 {
+  overflow-wrap: anywhere;
+}
+
+.moderation-report-reason {
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: rgba(0, 107, 63, 0.06);
+  overflow-wrap: anywhere;
+}
+
+.moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
 .post-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

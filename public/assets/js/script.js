@@ -326,6 +326,11 @@ function createCommunityPostCard(post, user, container) {
   header.append(authorBlock);
   card.append(header);
 
+  if (post.moderatedAt) {
+    card.append(makeElement('p', 'moderation-notice', 'Cette publication a été masquée après examen d’un signalement.'));
+    return card;
+  }
+
   if (post.title) card.append(makeElement('h3', '', post.title));
   if (post.text) card.append(makeElement('p', 'post-text', post.text));
 
@@ -433,7 +438,7 @@ function createCommunityPostCard(post, user, container) {
       showSocialNotice('Le signalement a été transmis à la modération.');
     } catch (error) {
       console.error('Signalement impossible :', error);
-      showSocialNotice('Le signalement n’a pas pu être envoyé. Réessaie plus tard.');
+      showSocialNotice(error.message || 'Le signalement n’a pas pu être envoyé. Réessaie plus tard.');
     }
   });
   shareMenu.append(
@@ -1057,92 +1062,8 @@ function initSettingsPanel() {
     renderAssistantMessage(entry.text, role === 'user');
   }
 
-  function normalizeAssistantText(value) {
-    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  }
-
-  function detectInterest(text) {
-    const areas = [
-      {
-        id: 'numerique',
-        terms: ['informatique', 'programmation', 'programmer', 'code', 'logiciel', 'numerique', 'cybersecurite', 'data', 'ordinateur'],
-        label: 'le numérique et la résolution de problèmes',
-        paths: 'génie logiciel, informatique, réseaux ou analyse de données',
-        question: 'Préfères-tu créer des applications, comprendre les réseaux ou analyser des données ?',
-      },
-      {
-        id: 'sante',
-        terms: ['medecine', 'sante', 'soigner', 'pharmacie', 'infirmier', 'biologie medicale', 'patient'],
-        label: 'la santé et l’accompagnement des personnes',
-        paths: 'médecine, pharmacie, soins infirmiers ou sciences biomédicales',
-        question: 'Es-tu surtout attiré par les soins, la biologie ou la recherche en santé ?',
-      },
-      {
-        id: 'ingenierie',
-        terms: ['ingenierie', 'ingenieur', 'construction', 'batiment', 'mecanique', 'electronique', 'technologie'],
-        label: 'la conception et les solutions techniques',
-        paths: 'génie civil, génie mécanique, électronique ou formations technologiques',
-        question: 'Aimes-tu davantage construire, réparer ou concevoir des systèmes ?',
-      },
-      {
-        id: 'sciences',
-        terms: ['mathematique', 'maths', 'physique', 'chimie', 'sciences', 'recherche', 'laboratoire'],
-        label: 'les sciences et le raisonnement analytique',
-        paths: 'sciences expérimentales, physique, chimie ou domaines d’ingénierie',
-        question: 'Quelles matières scientifiques préfères-tu et dans lesquelles te sens-tu le plus à l’aise ?',
-      },
-      {
-        id: 'gestion',
-        terms: ['gestion', 'commerce', 'entreprise', 'economie', 'comptabilite', 'marketing', 'finance', 'business'],
-        label: 'l’économie, les organisations et les projets',
-        paths: 'gestion, comptabilité, commerce, économie ou marketing',
-        question: 'Te vois-tu plutôt organiser une activité, analyser des chiffres ou vendre un produit ?',
-      },
-      {
-        id: 'droit',
-        terms: ['droit', 'justice', 'avocat', 'loi', 'juridique', 'politique', 'administration'],
-        label: 'les règles, la justice et la vie publique',
-        paths: 'droit, sciences politiques ou administration publique',
-        question: 'Les questions de justice, de débat ou de service public t’intéressent-elles le plus ?',
-      },
-      {
-        id: 'communication',
-        terms: ['communication', 'journalisme', 'ecriture', 'langue', 'litterature', 'media', 'parler'],
-        label: 'les langues, l’expression et la communication',
-        paths: 'communication, journalisme, lettres ou métiers des médias',
-        question: 'Préfères-tu écrire, prendre la parole ou créer des contenus visuels ?',
-      },
-      {
-        id: 'creation',
-        terms: ['art', 'dessin', 'design', 'creatif', 'creation', 'musique', 'architecture'],
-        label: 'la création et la conception visuelle',
-        paths: 'arts, design, architecture ou communication visuelle',
-        question: 'Aimes-tu surtout dessiner, concevoir des espaces ou créer des contenus ?',
-      },
-      {
-        id: 'agriculture',
-        terms: ['agriculture', 'agronomie', 'environnement', 'nature', 'elevage', 'foret'],
-        label: 'l’agriculture, le vivant et l’environnement',
-        paths: 'agronomie, sciences de la vie, environnement ou métiers agricoles',
-        question: 'Es-tu davantage intéressé par les cultures, les animaux ou la protection de l’environnement ?',
-      },
-    ];
-    return areas.find((area) => area.terms.some((term) => text.includes(term))) || null;
-  }
-
   function getAssistantReply(question) {
-    const text = normalizeAssistantText(question.trim());
     const siteSettings = getSiteSettings();
-    const isEnglish = siteSettings.language === 'en';
-
-    if (!text) {
-      return isEnglish ? 'Write your question, for example “How do I complete my profile?”' : 'Écris ta question, par exemple “Comment compléter mon profil ?”.';
-    }
-
-    if (isEnglish) {
-      return 'EducIA currently provides guidance in French. Please switch the site language to French for orientation support.';
-    }
-
     const user = siteSettings.allowPersonalization && typeof getSharedCurrentUser === 'function'
       ? getSharedCurrentUser()
       : null;
@@ -1150,65 +1071,12 @@ function initSettingsPanel() {
       ? getTodayQuizResult(user.email)
       : null;
     const previousUserMessage = [...conversationHistory.slice(0, -1)].reverse().find((item) => item.role === 'user')?.text || '';
-    const interest = detectInterest(text) || detectInterest(normalizeAssistantText(previousUserMessage));
-
-    if (/^(bonjour|bonsoir|salut|hello|coucou|hey)\b/.test(text)) {
-      return `Bonjour${user?.name ? ` ${user.name}` : ''} ! 😊 Dis-moi ce qui t’intéresse, les matières que tu aimes ou ce qui te préoccupe. On va explorer des pistes ensemble.`;
-    }
-
-    if (text.includes('merci')) {
-      return 'Avec plaisir 😊 Tu peux me parler de tes matières préférées, de tes résultats ou d’une filière que tu veux mieux connaître.';
-    }
-
-    if (text.includes('profil') || text.includes('compte')) {
-      return 'Pour compléter ton profil, ouvre « Mon profil » depuis le menu ou le tableau de bord. Ajoute ta classe, tes matières fortes et tes centres d’intérêt : ces éléments aident à réfléchir à ton orientation. 🔎';
-    }
-
-    if (text.includes('parametre') || text.includes('theme') || text.includes('notification') || text.includes('confidentialite')) {
-      return 'Dans ⚙️ Paramètres, tu peux choisir le thème, la langue, les notifications, l’usage du profil pour les recommandations et les options d’accessibilité. La discussion reste enregistrée dans ce navigateur jusqu’à ce que tu l’effaces.';
-    }
-
-    if (text.includes('aide') || text.includes('site') || text.includes('fonctionne')) {
-      return 'Je peux t’aider à explorer les filières, réfléchir à partir de tes matières préférées, comprendre le quiz et préparer les prochaines étapes. Tu peux aussi utiliser les raccourcis au-dessus de la discussion. ✨';
-    }
-
-    if (text.includes('quiz') || text.includes('test') || text.includes('resultat') || text.includes('score')) {
-      if (todayResult) {
-        return `Ton dernier résultat de quiz indique « ${todayResult.primary} » comme piste principale${todayResult.summary ? `, avec des points forts en ${todayResult.summary}` : ''}. C’est un point de départ, pas une décision définitive. Tu peux refaire le quiz et comparer ce résultat à tes intérêts. 📝`;
-      }
-      return 'Le quiz d’orientation comporte 15 questions sur tes intérêts et tes préférences. À la fin, il propose une piste à explorer ; il ne remplace ni tes recherches ni un échange avec un conseiller. Tu peux le démarrer avec le bouton « Lancer le quiz EducIA ». 🎯';
-    }
-
-    if (text.includes('debouche') || text.includes('emploi') || text.includes('salaire') || text.includes('recrute')) {
-      return interest
-        ? `Pour ${interest.paths}, les débouchés varient selon le diplôme, l’expérience et les besoins locaux. Compare les programmes, les stages et les métiers proposés par plusieurs établissements, puis vérifie leurs informations officielles. Quelle formation précise veux-tu examiner ?`
-        : 'Les débouchés dépendent du diplôme, de l’expérience et du marché local. Donne-moi le nom d’une filière ou d’un domaine et je t’aiderai à préparer une comparaison des formations, stages et métiers possibles.';
-    }
-
-    if (text.includes('stress') || text.includes('peur') || text.includes('perdu') || text.includes('decourage') || text.includes('pression')) {
-      return 'C’est normal d’hésiter : une orientation se construit en plusieurs étapes. Commence par noter trois matières que tu apprécies, deux activités qui te motivent et les contraintes importantes pour toi. Ensuite, on pourra comparer quelques parcours sans chercher une réponse parfaite tout de suite. 🌱';
-    }
-
-    if (text.includes('comparer') || text.includes('difference') || text.includes('entre ') || text.includes('ou bien')) {
-      return 'Pour comparer deux filières, regarde les matières étudiées, les compétences demandées, la durée et le coût de la formation, les établissements accessibles et les métiers possibles. Écris les deux filières qui t’intéressent et ton niveau, et je t’aiderai à établir une comparaison.';
-    }
-
-    if (text.includes('plan') || text.includes('preparer') || text.includes('commencer') || text.includes('prochaine etape')) {
-      return `Voici une première démarche : 1) note tes matières fortes et tes intérêts ; 2) choisis deux ou trois filières à explorer ; 3) compare leurs programmes et conditions d’admission ; 4) vérifie les informations auprès des établissements. ${user?.['class'] || user?.class ? `Tu es en ${user['class'] || user.class} : garde ce niveau en tête pour cibler les prochaines démarches.` : 'Indique-moi ta classe pour adapter les prochaines étapes.'}`;
-    }
-
-    if (interest) {
-      return `Tu évoques ${interest.label} 😊 Des pistes à explorer : ${interest.paths}. Ces domaines regroupent des formations différentes, donc vérifie les matières, les conditions d’admission et les établissements disponibles. ${todayResult ? `Ton quiz suggère aussi « ${todayResult.primary} » : compare cette piste avec tes intérêts plutôt que de la considérer comme un verdict. ` : ''}${interest.question}`;
-    }
-
-    if (text.includes('orientation') || text.includes('filiere') || text.includes('choisir') || text.includes('recommandation') || text.includes('conseil')) {
-      if (todayResult) {
-        return `Ton quiz propose « ${todayResult.primary} » comme piste${todayResult.summary ? ` (points forts : ${todayResult.summary})` : ''}. Pour affiner, dis-moi les matières que tu préfères et ce que tu aimerais faire plus tard.`;
-      }
-      return `On peut commencer par tes intérêts 😊 ${user?.['class'] || user?.class ? `Je vois que tu es en ${user['class'] || user.class}. ` : ''}Quelles matières aimes-tu le plus, et préfères-tu travailler avec des personnes, des idées, des chiffres ou des outils techniques ? Le quiz de 15 questions peut aussi t’aider à clarifier tes préférences.`;
-    }
-
-    return 'Je veux bien t’aider 😊 Pour te répondre utilement, dis-moi ta classe, les matières ou activités que tu apprécies, et ce que tu aimerais faire après tes études. Tu peux aussi poser une question précise sur une filière, le quiz ou le site.';
+    return window.CamerEduGuidance.getReply(question, {
+      language: siteSettings.language,
+      user,
+      todayResult,
+      previousQuestion: previousUserMessage,
+    });
   }
 
   if (assistantMessages) {

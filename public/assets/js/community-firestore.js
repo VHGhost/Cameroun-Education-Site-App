@@ -13,6 +13,14 @@
     }
   }
 
+  async function requireModerator(user) {
+    requireUser(user);
+    const adminDocument = await getDb().collection('admins').doc(user.uid).get();
+    if (!adminDocument.exists) {
+      throw new Error('Accès réservé aux modérateurs CamerEdu.');
+    }
+  }
+
   function toDate(value) {
     return value?.toDate ? value.toDate() : new Date(0);
   }
@@ -129,15 +137,82 @@
   async function reportPost(user, postId, reason) {
     requireUser(user);
     const reportReason = String(reason || '').trim();
-    if (!postId || !reportReason || reportReason.length > 300) {
+    const safePostId = String(postId || '');
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(safePostId) || !reportReason || reportReason.length > 300) {
       throw new Error('Indique un motif de signalement de 1 à 300 caractères.');
     }
-    await getDb().collection('reports').add({
-      reporterUid: user.uid,
-      postId: String(postId),
-      reason: reportReason,
-      status: 'open',
-      createdAt: window.firebase.firestore.FieldValue.serverTimestamp(),
+    const reportRef = getDb().collection('reports').doc(`${user.uid}_${safePostId}`);
+    await getDb().runTransaction(async (transaction) => {
+      const existingReport = await transaction.get(reportRef);
+      if (existingReport.exists) {
+        throw new Error('Tu as déjà signalé cette publication.');
+      }
+      transaction.set(reportRef, {
+        reporterUid: user.uid,
+        postId: safePostId,
+        reason: reportReason,
+        status: 'open',
+        createdAt: window.firebase.firestore.FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  async function subscribeModerationReports(user, onReports, onError) {
+    await requireModerator(user);
+    return getDb().collection('reports').where('status', '==', 'open').limit(100)
+      .onSnapshot((snapshot) => {
+        const reports = snapshot.docs.map((document) => ({ id: document.id, ...document.data() }));
+        reports.sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt));
+        onReports(reports);
+      }, onError);
+  }
+
+  async function moderateReport(user, reportId, action) {
+    await requireModerator(user);
+    if (!/^[A-Za-z0-9_-]{1,200}$/.test(String(reportId || '')) || !['redact', 'dismiss'].includes(action)) {
+      throw new Error('Cette action de modération n’est pas valide.');
+    }
+
+    const db = getDb();
+    const reportRef = db.collection('reports').doc(reportId);
+    const reportSnapshot = await reportRef.get();
+    if (!reportSnapshot.exists || reportSnapshot.data().status !== 'open') {
+      throw new Error('Ce signalement a déjà été traité ou n’existe plus.');
+    }
+
+    const postId = reportSnapshot.data().postId;
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(postId || ''))) {
+      throw new Error('La publication liée à ce signalement est invalide.');
+    }
+    const postRef = db.collection('posts').doc(postId);
+    const timestamp = window.firebase.firestore.FieldValue.serverTimestamp();
+
+    await db.runTransaction(async (transaction) => {
+      const currentReport = await transaction.get(reportRef);
+      if (!currentReport.exists || currentReport.data().status !== 'open') {
+        throw new Error('Ce signalement a déjà été traité ou n’existe plus.');
+      }
+
+      let postSnapshot = null;
+      if (action === 'redact') postSnapshot = await transaction.get(postRef);
+      if (action === 'redact' && !postSnapshot?.exists) {
+        throw new Error('La publication n’existe plus; classe ce signalement sans suite.');
+      }
+
+      if (action === 'redact') {
+        transaction.update(postRef, {
+          title: 'Publication masquée',
+          text: 'Cette publication a été masquée après examen d’un signalement.',
+          moderatedBy: user.uid,
+          moderatedAt: timestamp,
+        });
+      }
+
+      transaction.update(reportRef, {
+        status: action === 'redact' ? 'action_taken' : 'dismissed',
+        reviewerUid: user.uid,
+        reviewedAt: timestamp,
+      });
     });
   }
 
@@ -150,5 +225,7 @@
     markNotificationsRead,
     markConversationNotificationsRead,
     reportPost,
+    subscribeModerationReports,
+    moderateReport,
   };
 })();

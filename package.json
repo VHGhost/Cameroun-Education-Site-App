@@ -6,7 +6,7 @@
     "scripts": {
         "start": "node server.js",
         "dev": "node server.js",
-        "test": "node --test api/educia-chat.test.js"
+        "test": "node --test api/educia-chat.test.js api/educia-guidance.test.js"
     },
     "engines": {
         "node": ">=18"
