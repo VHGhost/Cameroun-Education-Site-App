@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tableau de bord — CamerEdu</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 
@@ -12,13 +13,14 @@
     <header class="site-header">
         <div class="container header-inner">
             <a class="brand" href="dashboard.html">
-                <span class="brand-logo" aria-hidden="true">📘</span>
-                <span class="brand-text">CamerEdu</span>
+                <span class="brand-logo" aria-hidden="true"><img src="assets/img/cameredu-mark.svg" alt="" /></span>
+                <span class="brand-text">CamerEdu<span class="brand-ai">EducIA · Orientation</span></span>
             </a>
             <nav class="site-nav" role="navigation" aria-label="Menu du tableau de bord">
                 <a href="profile.html">Mon profil</a>
                 <a href="dashboard.html">Accueil</a>
             </nav>
+            <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
             <button class="button tertiary" id="logoutButton">Se déconnecter</button>
         </div>
     </header>
@@ -38,6 +40,47 @@
                         <button class="button secondary" id="setupProfileButton">Compléter mon profil</button>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section class="section dashboard-toolbar-section">
+            <div class="container">
+                <div class="social-toolbar">
+                    <a class="social-button" href="#notificationsSection">
+                        <span class="social-icon">📰</span>
+                        <span class="social-name">Actualités</span>
+                        <span class="social-badge" id="badgeNewsCount">0</span>
+                    </a>
+                    <a class="social-button" href="profile.html">
+                        <span class="social-icon">👤</span>
+                        <span class="social-name">Profil</span>
+                    </a>
+                    <a class="social-button" href="profile.html">
+                        <span class="social-icon">✉️</span>
+                        <span class="social-name">Messages</span>
+                        <span class="social-badge" id="badgeMessagesCount">0</span>
+                    </a>
+                    <a class="social-button" href="#notificationsSection">
+                        <span class="social-icon">🔔</span>
+                        <span class="social-name">Notifications</span>
+                        <span class="social-badge" id="badgeAlertCount">0</span>
+                    </a>
+                    <a class="social-button" href="profile.html">
+                        <span class="social-icon">🤝</span>
+                        <span class="social-name">Demandes d'amis</span>
+                        <span class="social-badge" id="badgeFriendCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section story-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Stories & temps forts</h2>
+                    <p>Découvre les conseils et partages récents, comme dans un fil social.</p>
+                </div>
+                <div class="story-feed" id="storyFeed"></div>
             </div>
         </section>
 
@@ -127,7 +170,28 @@
         </div>
     </footer>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/firebase-init.js"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/session.js"></script>
+    <script src="assets/js/social-firestore.js"></script>
+    <script src="assets/js/account-firestore.js"></script>
+    <script src="assets/js/community-firestore.js"></script>
     <script>
+        (async () => {
+        let currentUser = await requireLogin('login.html');
+        if (!currentUser) return;
+        if (window.CamerEduAccountData) {
+            try {
+                currentUser = await window.CamerEduAccountData.syncProfile(currentUser);
+            } catch (error) {
+                console.error('Synchronisation du profil impossible :', error);
+            }
+        }
         const storageKeys = {
             users: 'camereduUsers',
             currentUser: 'camereduCurrentUser',
@@ -144,11 +208,6 @@
 
         function setStored(key, value) {
             localStorage.setItem(key, JSON.stringify(value));
-        }
-
-        const currentUser = getStored(storageKeys.currentUser, null);
-        if (!currentUser) {
-            window.location.href = 'login.html';
         }
 
         const dashboardTitle = document.getElementById('dashboardTitle');
@@ -170,19 +229,13 @@
         const logoutButton = document.getElementById('logoutButton');
 
         const allNews = getStored(storageKeys.news, []);
-        const allMessages = getStored(storageKeys.messages, []);
         const allProgress = getStored(storageKeys.progress, {});
         const userProgress = allProgress[currentUser.email] || {};
+        let userNotifications = [];
 
         const friendRequests = [
             { name: 'Samuel', message: 'Veux se connecter pour discuter des filières.' },
             { name: 'Amina', message: 'Intéressée par les mêmes universités que toi.' }
-        ];
-
-        const sampleNotifications = [
-            { text: 'Nouvelle annonce de stage disponible au campus local.', time: 'Il y a 1h' },
-            { text: 'Un nouveau message de conseils a été reçu.', time: 'Hier' },
-            { text: 'Résultats préliminaires publiés pour les examens du trimestre.', time: '2 jours' }
         ];
 
         const internships = [
@@ -199,7 +252,8 @@
         ];
 
         const publications = allNews.filter(item => item.author === currentUser.name);
-        const incomingMessages = allMessages.filter(item => item.to === currentUser.email);
+        const unreadNotifications = () => userNotifications.filter(item => !item.read);
+        const incomingMessages = () => unreadNotifications().filter(item => item.type === 'message');
 
         function getRegionText(region) {
             if (!region) return 'Ta région';
@@ -208,8 +262,8 @@
 
         function renderCards() {
             publicationCount.textContent = `${publications.length} publication${publications.length > 1 ? 's' : ''}`;
-            notificationCount.textContent = `${sampleNotifications.length} nouvelles`;
-            messageCount.textContent = `${incomingMessages.length} message${incomingMessages.length > 1 ? 's' : ''}`;
+            notificationCount.textContent = `${unreadNotifications().length} nouvelle${unreadNotifications().length === 1 ? '' : 's'}`;
+            messageCount.textContent = `${incomingMessages().length} message${incomingMessages().length === 1 ? '' : 's'}`;
             friendRequestCount.textContent = `${friendRequests.length} demande${friendRequests.length > 1 ? 's' : ''}`;
             universitySuggestionCount.textContent = `${universitySuggestions.length} recommandations`;
             internshipCount.textContent = `${internships.length} opportunité${internships.length > 1 ? 's' : ''}`;
@@ -224,12 +278,29 @@
         }
 
         function renderNotifications() {
-            notificationsList.innerHTML = sampleNotifications.map(item => `
-        <article class="dashboard-list-item">
-          <strong>${item.text}</strong>
-          <span>${item.time}</span>
-        </article>
-      `).join('');
+            notificationsList.replaceChildren();
+            const latest = userNotifications.slice(0, 3);
+            if (!latest.length) {
+                notificationsList.textContent = 'Aucune notification récente.';
+                return;
+            }
+            latest.forEach(item => {
+                const notification = document.createElement('article');
+                notification.className = 'dashboard-list-item';
+                const text = document.createElement('strong');
+                text.textContent = item.type === 'message'
+                    ? `${item.senderName || 'Un membre'} t’a envoyé un message.`
+                    : item.type === 'like'
+                        ? `${item.senderName || 'Un membre'} a aimé ta publication.`
+                        : `${item.senderName || 'Un membre'} a commenté ta publication.`;
+                const link = document.createElement('a');
+                link.href = item.type === 'message'
+                    ? `messages.html?with=${encodeURIComponent(item.senderUid || '')}`
+                    : `actualites.html#${encodeURIComponent(item.postId || '')}`;
+                link.textContent = 'Ouvrir';
+                notification.append(text, link);
+                notificationsList.append(notification);
+            });
         }
 
         function renderUniversities() {
@@ -256,13 +327,60 @@
 
         function renderExamResults() {
             if (!Object.keys(userProgress).length) {
-                examResults.innerHTML = '<p>Aucune note enregistrée pour le moment.</p>';
+                examResults.textContent = 'Aucune note enregistrée pour le moment.';
                 return;
             }
-            examResults.innerHTML = Object.entries(userProgress).map(([subject, score]) => `
-        <article class="dashboard-list-item">
-          <div><strong>${subject}</strong></div>
-          <span>${score}%</span>
+            examResults.replaceChildren(...Object.entries(userProgress).map(([subject, score]) => {
+                const item = document.createElement('article');
+                item.className = 'dashboard-list-item';
+                const label = document.createElement('strong');
+                label.textContent = subject;
+                const value = document.createElement('span');
+                value.textContent = `${score}%`;
+                item.append(label, value);
+                return item;
+            }));
+        }
+
+        function renderToolbarCounts() {
+            const badgeNewsCount = document.getElementById('badgeNewsCount');
+            const badgeMessagesCount = document.getElementById('badgeMessagesCount');
+            const badgeAlertCount = document.getElementById('badgeAlertCount');
+            const badgeFriendCount = document.getElementById('badgeFriendCount');
+
+            if (badgeNewsCount) badgeNewsCount.textContent = allNews.length;
+            if (badgeMessagesCount) badgeMessagesCount.textContent = incomingMessages().length;
+            if (badgeAlertCount) badgeAlertCount.textContent = unreadNotifications().length;
+            if (badgeFriendCount) badgeFriendCount.textContent = friendRequests.length;
+        }
+
+        function renderStories() {
+            const storyFeed = document.getElementById('storyFeed');
+            const storyItems = [
+                { title: 'Conseil orientation', summary: 'Ton projet d’études commence par une bonne filière.', time: 'Il y a 1h', avatar: 'CO', meta: 'Conseil de l’équipe' },
+                { title: 'Message important', summary: 'Un nouveau stage vient d’être publié pour les terminales.', time: 'Hier', avatar: 'MS', meta: 'Support' },
+                { title: 'Notification', summary: 'Ta demande de profil a été mise à jour.', time: '2 jours', avatar: 'NB', meta: 'Système' },
+                { title: 'Astuces BAC', summary: 'Révise efficacement avec ces ressources clés.', time: '3 jours', avatar: 'AB', meta: 'Astuce du jour' }
+            ];
+            if (!storyFeed) return;
+            storyFeed.innerHTML = storyItems.map(item => `
+        <article class="story-card">
+          <div class="story-card-header">
+            <span class="story-avatar">${item.avatar}</span>
+            <div>
+              <strong>${item.title}</strong>
+              <span class="story-small">${item.meta}</span>
+            </div>
+          </div>
+          <p>${item.summary}</p>
+          <div class="story-card-footer">
+            <span class="story-time">${item.time}</span>
+            <div class="story-actions">
+              <button class="story-action-btn" type="button">❤️</button>
+              <button class="story-action-btn" type="button">💬</button>
+              <button class="story-action-btn" type="button">↗️</button>
+            </div>
+          </div>
         </article>
       `).join('');
         }
@@ -271,6 +389,8 @@
             dashboardTitle.textContent = `Bonjour ${currentUser.name.split(' ')[0] || currentUser.name} !`;
             dashboardSubtitle.textContent = `Bienvenue dans ton espace personnalisé. Voici les dernières informations et opportunités proches de toi.`;
             renderCards();
+            renderToolbarCounts();
+            renderStories();
             renderNotifications();
             renderUniversities();
             renderInternships();
@@ -279,12 +399,20 @@
 
         viewProfileButton?.addEventListener('click', () => { window.location.href = 'profile.html'; });
         setupProfileButton?.addEventListener('click', () => { window.location.href = 'profile.html'; });
-        logoutButton?.addEventListener('click', () => {
-            localStorage.removeItem(storageKeys.currentUser);
-            window.location.href = 'login.html';
-        });
+        logoutButton?.addEventListener('click', () => logout('login.html'));
 
         init();
+        if (window.CamerEduCommunity) {
+            window.CamerEduCommunity.subscribeNotifications(currentUser, (items) => {
+                userNotifications = items;
+                renderCards();
+                renderToolbarCounts();
+                renderNotifications();
+            }, (error) => {
+                console.error('Synchronisation des notifications du tableau de bord impossible :', error);
+            });
+        }
+        })();
     </script>
 </body>
 

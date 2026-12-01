@@ -1,19 +1,42 @@
-// Optional Firebase initializer.
-// To enable Firebase, create a small inline script before this file that sets
-// `window.FIREBASE_CONFIG` to your Firebase config object, for example:
-// <script>window.FIREBASE_CONFIG = { apiKey: '...', authDomain: '...', projectId: '...' };</script>
-// Then include the Firebase SDK scripts (already added in index.html) and this file.
+window.FIREBASE_INITIALIZED = false;
+window.FIREBASE_INIT_ERROR = null;
+window.FIREBASE_FIRESTORE_ERROR = null;
+window.FIREBASE_ANALYTICS_ERROR = null;
+window.FIREBASE_DB = null;
 
-if (typeof window !== 'undefined' && window.FIREBASE_CONFIG) {
+const firebaseConfig = window.FIREBASE_CONFIG;
+const hasFirebaseConfig = firebaseConfig
+    && firebaseConfig.apiKey
+    && firebaseConfig.authDomain
+    && firebaseConfig.projectId
+    && firebaseConfig.appId
+    && !Object.values(firebaseConfig).some(value => typeof value === 'string' && value.startsWith('YOUR_'));
+
+if (hasFirebaseConfig && window.firebase) {
     try {
-        // `firebase` global is provided by the compat SDK loaded in index.html
-        firebase.initializeApp(window.FIREBASE_CONFIG);
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        window.FIREBASE_AUTH = firebase.auth();
         window.FIREBASE_INITIALIZED = true;
-        console.info('Firebase initialized');
-    } catch (err) {
-        console.error('Firebase init error', err);
-        window.FIREBASE_INITIALIZED = false;
+        if (typeof firebase.firestore === 'function') {
+            try {
+                window.FIREBASE_DB = firebase.firestore();
+            } catch (error) {
+                window.FIREBASE_FIRESTORE_ERROR = error;
+                console.error('Firebase Firestore initialization failed:', error);
+            }
+        }
+        if (firebaseConfig.measurementId && typeof firebase.analytics === 'function') {
+            try {
+                window.FIREBASE_ANALYTICS = firebase.analytics();
+            } catch (error) {
+                window.FIREBASE_ANALYTICS_ERROR = error;
+                console.error('Firebase Analytics initialization failed:', error);
+            }
+        }
+    } catch (error) {
+        window.FIREBASE_INIT_ERROR = error;
+        console.error('Firebase initialization failed:', error);
     }
-} else {
-    window.FIREBASE_INITIALIZED = false;
 }

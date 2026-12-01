@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CamerEdu</title>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="assets/img/favicon.png" sizes="64x64" type="image/png" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 
@@ -15,24 +14,16 @@
     <div class="container header-inner">
       <a class="brand" href="#home">
         <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo CamerEdu">
-            <rect x="6" y="10" width="52" height="44" rx="14" fill="#006b3f" stroke="#fcd116" stroke-width="4" />
-            <path d="M18 22c6-3 14-3 14-3s8 0 14 3" fill="none" stroke="#fcd116" stroke-width="4"
-              stroke-linecap="round" />
-            <path d="M18 22v24s8-5 14-5 14 5 14 5V22" fill="none" stroke="#fcd116" stroke-width="4"
-              stroke-linecap="round" />
-            <path d="M32 20v24" stroke="#ce1126" stroke-width="4" stroke-linecap="round" />
-            <path d="M22 28l6-6 6 6" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"
-              stroke-linejoin="round" />
-            <path d="M42 28l6-6 6 6" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"
-              stroke-linejoin="round" />
-          </svg>
+          <img src="assets/img/cameredu-mark.svg" alt="" />
         </span>
-        <span class="brand-text">CamerEdu</span>
+        <span class="brand-text">CamerEdu<span class="brand-ai">EducIA · Orientation</span></span>
       </a>
       <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-controls="siteNav"
         aria-expanded="false">☰</button>
       <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
+      <button class="button tertiary settings-open" id="settingsOpen" type="button"
+        aria-label="Ouvrir l’aide et les paramètres">⚙️</button>
+      <a class="button secondary signup-link" href="signup.html">Inscription</a>
       <a class="button tertiary login-link" href="login.html">Connexion</a>
       <nav class="site-nav" id="siteNav" role="navigation" aria-label="Menu principal">
         <a href="#home">Accueil</a>
@@ -40,10 +31,34 @@
         <a href="#orientation">Orientation</a>
         <a href="#quiz">Quiz</a>
         <a href="#actualites">Actualités</a>
+        <a href="settings.html">Paramètres</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
+
+  <section class="section social-toolbar-section">
+    <div class="container">
+      <div class="social-topbar" aria-label="Accès rapide aux pages sociales">
+        <a class="social-topbar-item" href="actualites.html">
+          <span class="social-icon">📰</span>
+          <span class="social-name">Actualités</span>
+        </a>
+        <a class="social-topbar-item" href="messages.html">
+          <span class="social-icon">💬</span>
+          <span class="social-name">Messages</span>
+        </a>
+        <a class="social-topbar-item" href="notifications.html">
+          <span class="social-icon">🔔</span>
+          <span class="social-name">Notifications</span>
+        </a>
+        <a class="social-topbar-item" href="demandes.html">
+          <span class="social-icon">🤝</span>
+          <span class="social-name">Amis</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
   <main id="main">
     <section class="hero" id="home">
@@ -51,13 +66,131 @@
         <h1>Orientation claire pour ton avenir au Cameroun.</h1>
         <p>Des ressources structurées pour la terminale et les études supérieures : filières, universités, quiz et
           conseils pratiques.</p>
+        <div class="hero-tag">Bienvenue sur CamerEdu — avec EducIA, ton assistant d’orientation intelligent.</div>
         <div class="hero-actions">
-          <a class="button primary" href="#filiere">Découvrir les filières</a>
-          <a class="button secondary" href="#orientation">Voir les conseils</a>
+          <a class="button primary" href="login.html">Se connecter</a>
+          <a class="button secondary" href="signup.html">S'inscrire</a>
+          <a class="button secondary" href="settings.html">Découvrir EducIA</a>
+          <a class="button tertiary" href="#quiz">Lancer le quiz</a>
+        </div>
+        <div class="hero-features">
+          <article class="feature">
+            <h3>Parcours guidé</h3>
+            <p>Choisis ta filière avec des conseils concrets, adaptés au système camerounais.</p>
+          </article>
+          <article class="feature">
+            <h3>Soutien personnalisé</h3>
+            <p>Recevoir des astuces, notifications et ressources selon ta classe.</p>
+          </article>
+          <article class="feature">
+            <h3>Profil étudiant</h3>
+            <p>Garde un suivi de tes notes, messages et posts dans un espace unique.</p>
+          </article>
+        </div>
+        <div class="social-actions">
+          <a class="social-button" href="actualites.html">
+            <span class="social-icon">📰</span>
+            <span class="social-name">Actualités</span>
+          </a>
+          <a class="social-button" href="profile.html">
+            <span class="social-icon">👤</span>
+            <span class="social-name">Profil</span>
+          </a>
+          <a class="social-button" href="messages.html">
+            <span class="social-icon">✉️</span>
+            <span class="social-name">Messages</span>
+          </a>
+          <a class="social-button" href="notifications.html">
+            <span class="social-icon">🔔</span>
+            <span class="social-name">Notifications</span>
+          </a>
+          <a class="social-button" href="demandes.html">
+            <span class="social-icon">🤝</span>
+            <span class="social-name">Demandes d'amis</span>
+          </a>
         </div>
       </div>
     </section>
 
+    <section class="section about-section" id="apropos">
+      <div class="container">
+        <p class="about-eyebrow">Avant-propos</p>
+        <h2>CamerEdu : mieux s’informer pour mieux choisir son avenir</h2>
+        <div class="about-lead">
+          <p>Choisir une filière ou un domaine d’études est une étape importante, mais il n’est pas toujours facile de
+            savoir par où commencer. Au Cameroun, de nombreux élèves et étudiants ont besoin d’informations accessibles
+            pour mieux comprendre les parcours qui s’offrent à eux et réfléchir à leur orientation.</p>
+          <p>C’est pour répondre à ce besoin que <strong>CamerEdu</strong> a été créé par <strong>Omenguele Beyegue
+              Veron Heinrich</strong>, étudiant en génie logiciel. La plateforme a pour objectif d’aider les élèves et
+            les étudiants à mieux s’orienter dans le choix de leurs domaines et filières, grâce à des ressources, des
+            conseils et des outils de découverte.</p>
+          <p>Notre ambition n’est pas de décider à la place de chacun, mais de donner des repères pour faire un choix
+            plus éclairé, en tenant compte de ses intérêts, de ses aptitudes et de son projet. Avec CamerEdu, chaque
+            jeune peut avancer dans sa réflexion et envisager son avenir avec davantage de confiance.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Une orientation plus claire</h3>
+            <p>Découvre des domaines et des filières pour mieux comprendre les possibilités qui correspondent à tes
+              intérêts et à ton parcours.</p>
+          </article>
+          <article class="card">
+            <h3>Des repères pour avancer</h3>
+            <p>Explore les ressources, les conseils et les outils de CamerEdu pour nourrir ta réflexion et préparer
+              progressivement ton projet d’études.</p>
+          </article>
+          <article class="card">
+            <h3>Une initiative camerounaise</h3>
+            <p>Un projet imaginé par un étudiant en génie logiciel pour rendre l’accompagnement à l’orientation plus
+              accessible aux jeunes du Cameroun.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section social-home-section">
+      <div class="container">
+        <div class="social-home-header">
+          <div>
+            <h2>Fil d’actualité</h2>
+            <p>Un aperçu rapide des publications, messages et notifications qui comptent.</p>
+          </div>
+          <div class="social-home-actions">
+            <button class="button secondary" type="button" data-post-composer>✍️ Créer un post</button>
+            <button class="button tertiary">Voir les stories</button>
+          </div>
+        </div>
+        <div class="social-home-feed" id="homeNewsFeed" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section alternate" id="orientation">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Pourquoi choisir EducIA ?</h2>
+            <p>Un assistant d’orientation conçu pour guider les élèves du Cameroun vers les bonnes décisions.</p>
+          </div>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>🎯 Orientation personnalisée</h3>
+            <p>EducIA s’appuie sur tes résultats, ton profil et tes centres d’intérêt pour te proposer des pistes
+              réalistes.</p>
+          </article>
+          <article class="card">
+            <h3>📚 Ressources locales</h3>
+            <p>Tu trouves des conseils, des parcours et des informations utiles pour mieux comprendre les filières au
+              Cameroun.</p>
+          </article>
+          <article class="card">
+            <h3>📈 Suivi étudiant</h3>
+            <p>Garde le contrôle sur ton profil, tes notes, tes messages et tes messages d’orientation dans un seul
+              espace.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <section class="section" id="filiere">
       <div class="container">
@@ -68,9 +201,9 @@
           <select id="levelFilter">
             <option value="all">Tous</option>
             <option value="terminale">Terminale</option>
-            <option value="bac1">Bac+1</option>
-            <option value="bac2">Bac+2</option>
-            <option value="bac3">Bac+3</option>
+            <option value="bac1">Niveau 1</option>
+            <option value="bac2">Niveau 2</option>
+            <option value="bac3">Niveau 3</option>
           </select>
           <label for="areaFilter">Domaine</label>
           <select id="areaFilter">
@@ -110,15 +243,15 @@
         <div class="card-grid">
           <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
             <h3>Terminale A</h3>
-            <p>Mathématiques, Français, Philosophie, Géographie et Langues.</p>
+            <p>Français, Philosophie, Géographie et Langues.</p>
           </article>
           <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
             <h3>Terminale C</h3>
-            <p>Sciences de la Vie, Chimie, Physique, Mathématiques et Biologie.</p>
+            <p>Chimie, Physique, Mathématiques et informatique.</p>
           </article>
           <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
             <h3>Terminale D</h3>
-            <p>Économie, Sociologie, Mathématiques et Sciences Sociales.</p>
+            <p>Chimie, Informatique, Mathématiques et SVTEEHB.</p>
           </article>
           <article class="card" data-level="terminale" data-area="all" data-lang="francophone">
             <h3>Terminale E</h3>
@@ -244,11 +377,12 @@
     <section class="section alternate" id="quiz">
       <div class="container">
         <h2>Quiz interactifs</h2>
-        <p>Mettez-vous à l’épreuve avec des quiz de révision par matière.</p>
+        <p>Découvre le quiz d’orientation EducIA : 15 questions pour t’aider à choisir ta filière.</p>
         <div class="quiz-card">
-          <h3>Quiz de démarrage</h3>
-          <p>Testez vos connaissances et suivez votre progression.</p>
-          <button class="button primary" id="startQuiz">Lancer le quiz</button>
+          <h3>Quiz EducIA</h3>
+          <p>Testez vos préférences et reçois des recommandations de filière adaptées.</p>
+          <button class="button primary" id="startQuiz">Lancer le quiz EducIA</button>
+          <a class="button secondary" href="daily-quiz.html">Quiz quotidien complet</a>
         </div>
         <div id="quizPanel" class="quiz-panel hidden">
           <div class="quiz-status">
@@ -385,7 +519,6 @@
       <p>Pas encore de compte ? <a href="signup.html">S'inscrire</a></p>
     </div>
   </section>
-  </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
@@ -393,6 +526,17 @@
     </div>
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+  <script src="assets/js/firebase-config.js"></script>
+  <script src="assets/js/firebase-init.js"></script>
+  <script src="assets/js/session.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/social-firestore.js"></script>
+  <script src="assets/js/account-firestore.js"></script>
+  <script src="assets/js/community-firestore.js"></script>
   <script src="assets/js/script.js"></script>
 </body>
 

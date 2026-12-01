@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">CamerEdu et EducIA</title>
+  <desc id="desc">Un livre ouvert accueille une étoile et des points connectés, symbole du savoir et de l’orientation intelligente.</desc>
+  <defs>
+    <linearGradient id="cover" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#078552"/>
+      <stop offset="1" stop-color="#064B32"/>
+    </linearGradient>
+    <linearGradient id="page" x1="32" y1="47" x2="96" y2="95" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9F7EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="5" y="5" width="118" height="118" rx="34" fill="url(#cover)"/>
+  <path d="M64 109C53 99 39 96 22 99V49c17-4 31-1 42 9v51Z" fill="url(#page)" stroke="#FCD116" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 109c11-10 25-13 42-10V49c-17-4-31-1-42 9v51Z" fill="url(#page)" stroke="#FCD116" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 59v48" stroke="#CE1126" stroke-width="4" stroke-linecap="round"/>
+  <path d="M36 67c7-1 13 0 19 3M36 79c6-1 11 0 16 2M92 67c-7-1-13 0-19 3M92 79c-6-1-11 0-16 2" fill="none" stroke="#93B7A0" stroke-width="3" stroke-linecap="round"/>
+  <path d="m64 18 4.3 9.2 10.1 1.2-7.5 6.8 2 9.9-8.9-5-8.9 5 2-9.9-7.5-6.8 10.1-1.2L64 18Z" fill="#FCD116" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="45" cy="33" r="3.5" fill="#FFFFFF"/>
+  <circle cx="83" cy="33" r="3.5" fill="#FFFFFF"/>
+  <path d="M48.5 33h11M68.5 33h11" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz quotidien — CamerEdu</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="dashboard.html">← Retour</a>
+            <div>
+                <h1>Quiz quotidien</h1>
+                <p class="small-muted">15 questions pour déchiffrer ta filière grâce à EducIA.</p>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
+                <button class="button tertiary settings-open" id="settingsOpen" type="button"
+                    aria-label="Ouvrir l’aide et les paramètres">⚙️</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section">
+            <div class="container">
+                <div class="quiz-intro-card">
+                    <h2>Quiz orientation</h2>
+                    <p>Réponds à 15 questions ciblées pour obtenir une recommandation de filière alignée avec tes
+                        forces, ta classe et tes objectifs via EducIA.</p>
+                    <button class="button primary" id="startQuiz">Lancer le quiz</button>
+                </div>
+                <div id="quizPanel" class="quiz-panel hidden" aria-live="polite">
+                    <div class="quiz-status">
+                        <span id="quizQuestionNumber"></span>
+                        <span id="quizScore"></span>
+                    </div>
+                    <div id="quizQuestion" class="quiz-question"></div>
+                    <div id="quizAnswers" class="quiz-choices"></div>
+                    <div class="quiz-controls">
+                        <button id="nextQuizBtn" class="button secondary hidden">Question suivante</button>
+                        <button id="restartQuizBtn" class="button tertiary hidden">Recommencer</button>
+                    </div>
+                    <div id="quizResult" class="quiz-result"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/firebase-init.js"></script>
+    <script src="assets/js/session.js"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/social-firestore.js"></script>
+    <script src="assets/js/account-firestore.js"></script>
+    <script src="assets/js/community-firestore.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof requireLogin === 'function') {
+                requireLogin('login.html');
+            }
+        });
+    </script>
+</body>
+
+</html>

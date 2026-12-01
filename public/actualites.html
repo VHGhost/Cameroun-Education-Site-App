@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Actualités — CamerEdu</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-logo" aria-hidden="true"><img src="assets/img/cameredu-mark.svg" alt="" /></span>
+                <span class="brand-text">CamerEdu<span class="brand-ai">EducIA · Orientation</span></span>
+            </a>
+            <nav class="site-nav" role="navigation" aria-label="Menu principal">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="profile.html">Profil</a>
+                <a href="actualites.html" class="active">Actualités</a>
+                <a href="messages.html">Messages</a>
+                <a href="notifications.html">Notifications</a>
+            </nav>
+            <a class="button tertiary" href="profile.html">Mon profil</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="section">
+            <div class="social-topbar" aria-label="Navigation utilisateur">
+                <a class="social-topbar-item" href="profile.html">👤 Profil</a>
+                <a class="social-topbar-item" href="dashboard.html">📊 Tableau de bord</a>
+                <a class="social-topbar-item active" href="actualites.html">📰 Actualités</a>
+                <a class="social-topbar-item" href="messages.html">💬 Messages</a>
+                <a class="social-topbar-item" href="notifications.html">🔔 Notifications</a>
+                <a class="social-topbar-item" href="demandes.html">🤝 Amis</a>
+            </div>
+
+            <div class="news-hero-banner">
+                <div>
+                    <p class="eyebrow">Communauté</p>
+                    <h2>Fil d’actualités</h2>
+                </div>
+                <button class="button primary" type="button" data-post-composer>✍️ Créer une publication</button>
+            </div>
+
+            <div class="section-header">
+                <h2>Actualités et conseils</h2>
+                <p>Like, commente et partage les publications de la communauté.</p>
+            </div>
+
+            <div id="newsFeed" class="social-grid news-grid" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu — Pour une orientation plus claire au Cameroun.</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/firebase-init.js"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/session.js"></script>
+    <script src="assets/js/social-firestore.js"></script>
+    <script src="assets/js/account-firestore.js"></script>
+    <script src="assets/js/community-firestore.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            requireLogin('login.html');
+        });
+    </script>
+</body>
+
+</html>

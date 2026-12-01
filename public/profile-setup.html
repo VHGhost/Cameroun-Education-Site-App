@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Compléter mon profil — CamerEdu</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 
@@ -55,7 +56,17 @@
         </div>
     </footer>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/firebase-init.js"></script>
+    <script src="assets/js/session.js"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/account-firestore.js"></script>
     <script>
+        (async () => {
         const storageKeys = {
             users: 'camereduUsers',
             currentUser: 'camereduCurrentUser'
@@ -81,9 +92,9 @@
         const profileWeak = document.getElementById('profileWeak');
         const skipSetup = document.getElementById('skipSetup');
 
-        const currentUser = getStored(storageKeys.currentUser, null);
+        const currentUser = await requireLogin('login.html');
         if (!currentUser) {
-            window.location.href = 'login.html';
+            return;
         }
 
         function readImageFile(file, callback) {
@@ -125,16 +136,29 @@
                 return;
             }
 
-            const saveData = (photoData) => {
+            const saveData = async (photoData) => {
                 users[userIndex].description = profileDescription.value.trim();
                 users[userIndex].branch = profileBranch.value.trim();
                 users[userIndex].strongDomain = profileStrong.value.trim();
                 users[userIndex].weakDomain = profileWeak.value.trim();
                 if (photoData) users[userIndex].photo = photoData;
                 setStored(storageKeys.users, users);
-                setupStatus.textContent = 'Profil enregistré. Redirection vers ton espace...';
-                setupStatus.className = 'form-status success show';
-                setStored(storageKeys.currentUser, { name: users[userIndex].name, email: users[userIndex].email, region: users[userIndex].region || '' });
+                const updatedUser = {
+                    ...currentUser,
+                    ...users[userIndex],
+                    uid: currentUser.uid,
+                    email: currentUser.email,
+                };
+                setStored(storageKeys.currentUser, updatedUser);
+                try {
+                    await window.CamerEduAccountData?.saveProfile(updatedUser, updatedUser);
+                    setupStatus.textContent = 'Profil synchronisé. Redirection vers ton espace...';
+                    setupStatus.className = 'form-status success show';
+                } catch (error) {
+                    console.error('Synchronisation du profil impossible :', error);
+                    setupStatus.textContent = 'Profil enregistré sur cet appareil, mais synchronisation indisponible.';
+                    setupStatus.className = 'form-status error show';
+                }
                 setTimeout(() => {
                     window.location.href = 'dashboard.html';
                 }, 800);
@@ -151,6 +175,7 @@
         skipSetup?.addEventListener('click', () => {
             window.location.href = 'profile.html';
         });
+        })();
     </script>
 </body>
 

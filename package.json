@@ -5,7 +5,11 @@
     "main": "server.js",
     "scripts": {
         "start": "node server.js",
-        "dev": "node server.js"
+        "dev": "node server.js",
+        "test": "node --test api/educia-chat.test.js"
+    },
+    "engines": {
+        "node": ">=18"
     },
     "author": "",
     "license": "MIT"

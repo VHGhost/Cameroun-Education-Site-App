@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Mon Profil — CamerEdu</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 
@@ -13,10 +14,80 @@
         <div class="container header-inner">
             <a class="brand" href="index.html">← Retour</a>
             <h1>Mon profil</h1>
+            <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
+            <button class="button tertiary settings-open" id="settingsOpen" type="button"
+                aria-label="Ouvrir l’aide et les paramètres">⚙️</button>
         </div>
     </header>
 
     <main class="container">
+        <section class="section profile-banner-section">
+            <div class="profile-banner">
+                <div class="profile-banner-left">
+                    <div class="profile-avatar-banner" id="profileAvatarBanner">A</div>
+                    <div>
+                        <p class="small-muted">Mon espace</p>
+                        <h2 id="profileBannerName">Utilisateur</h2>
+                        <p id="profileBannerSubtitle">Découvre tes messages, notifications et conseils</p>
+                    </div>
+                </div>
+                <div class="profile-banner-actions">
+                    <a class="button secondary" href="messages.html">💬 Messages</a>
+                    <a class="button tertiary" href="dashboard.html">📊 Tableau de bord</a>
+                    <button class="button tertiary" id="profileLogoutButton" type="button">🚪 Déconnexion</button>
+                </div>
+            </div>
+        </section>
+        <section class="profile-summary-card">
+            <div class="profile-summary-grid">
+                <div class="profile-stat">
+                    <strong id="profilePostCount">0</strong>
+                    Publications
+                </div>
+                <div class="profile-stat">
+                    <strong id="profileMessageCount">0</strong>
+                    Messages
+                </div>
+                <div class="profile-stat">
+                    <strong id="profileProgressCount">0</strong>
+                    Notes enregistrées
+                </div>
+                <div class="profile-stat">
+                    <strong id="profileFollowerCount">0</strong>
+                    Abonnés
+                </div>
+            </div>
+        </section>
+        <section class="section social-toolbar-section">
+            <div class="container">
+                <div class="social-topbar" aria-label="Navigation utilisateur">
+                    <a class="social-topbar-item" href="dashboard.html">
+                        <span class="social-icon">📊</span>
+                        <span class="social-name">Dashboard</span>
+                    </a>
+                    <a class="social-topbar-item" href="actualites.html">
+                        <span class="social-icon">📰</span>
+                        <span class="social-name">Actualités</span>
+                    </a>
+                    <a class="social-topbar-item" href="messages.html">
+                        <span class="social-icon">💬</span>
+                        <span class="social-name">Messages</span>
+                    </a>
+                    <a class="social-topbar-item active" href="profile.html">
+                        <span class="social-icon">👤</span>
+                        <span class="social-name">Profil</span>
+                    </a>
+                    <a class="social-topbar-item" href="notifications.html">
+                        <span class="social-icon">🔔</span>
+                        <span class="social-name">Notifications</span>
+                    </a>
+                    <a class="social-topbar-item" href="demandes.html">
+                        <span class="social-icon">🤝</span>
+                        <span class="social-name">Amis</span>
+                    </a>
+                </div>
+            </div>
+        </section>
         <section class="section">
             <h2>Informations du compte</h2>
             <div id="notLogged" class="community-notice">Connecte-toi sur la page principale pour accéder à ton profil.
@@ -55,6 +126,36 @@
             </form>
         </section>
 
+        <section class="section">
+            <h2>Créer une publication</h2>
+            <form id="postForm" class="community-form">
+                <label for="postTitle">Titre (facultatif)</label>
+                <input id="postTitle" type="text" maxlength="100" placeholder="Titre de la publication">
+                <label>Type</label>
+                <select id="postType">
+                    <option value="post">Publication</option>
+                    <option value="announcement">Annonce</option>
+                </select>
+                <label for="postText">Texte</label>
+                <textarea id="postText" rows="4" placeholder="Écris ton message, une annonce ou un conseil..."
+                    maxlength="2000"></textarea>
+                <label for="postMedia">Photo ou vidéo (facultatif)</label>
+                <input id="postMedia" type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+                <p class="small-muted">Images jusqu’à 8 Mo, vidéos jusqu’à 25 Mo. Les textes sont synchronisés ; les médias restent sur cet appareil (Firebase Storage requiert le forfait Blaze).</p>
+                <div id="postMediaPreview" class="composer-media-preview hidden"></div>
+                <p id="postPublishStatus" class="form-status" role="status" aria-live="polite"></p>
+                <div class="form-actions">
+                    <button id="publishPost" class="button primary" type="submit">📤 Publier</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="section">
+            <h2>Mes publications</h2>
+            <div id="myPosts"></div>
+        </section>
+
         <section class="section" id="dashboard">
             <h2>Tableau de bord étudiant</h2>
             <p>Suivi de progression et notes (prototype local).</p>
@@ -69,10 +170,6 @@
             </form>
             <div id="progressSummary"></div>
             <div id="scoresList"></div>
-        </section>
-        <section class="section">
-            <h2>Mes publications</h2>
-            <div id="myPosts"></div>
         </section>
 
         <section class="section">
@@ -90,6 +187,23 @@
         <div class="container footer-inner">© 2026 CamerEdu</div>
     </footer>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/firebase-init.js"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/session.js"></script>
+    <script src="assets/js/social-firestore.js"></script>
+    <script src="assets/js/account-firestore.js"></script>
+    <script src="assets/js/community-firestore.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            requireLogin('login.html');
+        });
+    </script>
     <script src="assets/js/profile.js"></script>
 </body>
 

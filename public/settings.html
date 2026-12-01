@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paramètres — CamerEdu</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-logo" aria-hidden="true"><img src="assets/img/cameredu-mark.svg" alt="" /></span>
+                <span class="brand-text">CamerEdu<span class="brand-ai">EducIA · Orientation</span></span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-controls="siteNav"
+                aria-expanded="false">☰</button>
+            <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème">🌗</button>
+            <button class="button tertiary settings-open" id="settingsOpen" type="button"
+                aria-label="Ouvrir l’aide et les paramètres">⚙️</button>
+            <a class="button secondary signup-link" href="signup.html">Inscription</a>
+            <a class="button tertiary login-link" href="login.html">Connexion</a>
+            <nav class="site-nav" id="siteNav" role="navigation" aria-label="Menu principal">
+                <a href="index.html">Accueil</a>
+                <a href="index.html#filiere">Filières</a>
+                <a href="index.html#orientation">Orientation</a>
+                <a href="daily-quiz.html">Quiz</a>
+                <a href="index.html#actualites">Actualités</a>
+                <a href="settings.html" aria-current="page">Paramètres</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section hero" id="settingsPage">
+            <div class="container hero-content">
+                <h1>Paramètres CamerEdu & EducIA</h1>
+                <p>Personnalise ton expérience et choisis comment EducIA utilise ton profil et ton quiz pour t’orienter.
+                </p>
+                <div class="hero-actions">
+                    <a class="button primary" href="daily-quiz.html">Lancer le quiz EducIA</a>
+                    <a class="button secondary" href="profile.html">Mon profil</a>
+                    <button class="button secondary" id="settingsChatOpen" type="button">💬 Discuter avec EducIA</button>
+                    <a class="button tertiary" href="index.html#orientation">Voir les conseils</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section settings-page">
+            <div class="container settings-grid">
+                <article class="settings-card">
+                    <h2>⚙️ Réglages essentiels</h2>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Thème du site</h3>
+                            <p>Choisis entre clair ou sombre. Le site conserve ton choix automatiquement.</p>
+                        </div>
+                        <div class="setting-toggle">
+                            <label><input type="radio" name="siteTheme" value="light" /> Clair</label>
+                            <label><input type="radio" name="siteTheme" value="dark" /> Sombre</label>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Langue du site</h3>
+                            <p>Choisis la langue d’affichage et des conseils d’EducIA.</p>
+                        </div>
+                        <div class="setting-toggle">
+                            <select id="siteLanguage">
+                                <option value="fr">Français</option>
+                                <option value="en">Anglais</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Recommandations EducIA</h3>
+                            <p>Autorise EducIA à utiliser localement ta classe, ta région et le résumé de ton quiz pour personnaliser les réponses. Ces informations restent dans ce navigateur.
+                            </p>
+                        </div>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="sitePersonalization" /> Autoriser la personnalisation
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Notifications EducIA</h3>
+                            <p>Recevoir des conseils et alertes d’orientation directement sur le site.</p>
+                        </div>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="siteNotifications" /> Activer les notifications
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Mode éducatif</h3>
+                            <p>Active les conseils guidés et les explications pédagogiques d’EducIA.</p>
+                        </div>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="siteLearningMode" /> Mode éducatif
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Texte plus grand</h3>
+                            <p>Augmente la taille du texte sur les pages du site pour améliorer le confort de lecture.</p>
+                        </div>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="siteLargerText" /> Agrandir le texte
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h3>Réduire les animations</h3>
+                            <p>Limite les mouvements et transitions de l’interface.</p>
+                        </div>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="siteReduceMotion" /> Réduire les animations
+                        </label>
+                    </div>
+                    <p class="small-muted" id="settingsStatus"></p>
+                </article>
+
+                <article class="settings-card">
+                    <h2>💬 Causerie avec EducIA</h2>
+                    <p>Pose tes questions sur les filières, les matières, le quiz ou la préparation de ton projet
+                        d’études. EducIA peut aussi t’aider à comparer des pistes et à définir une prochaine étape.</p>
+                    <p class="assistant-privacy-note">EducIA fonctionne actuellement en mode guidé local, sans clé ni service payant. Les questions et l’historique restent dans ce navigateur; les réponses s’appuient sur des repères prédéfinis et ne remplacent pas celles d’un conseiller ni les informations officielles des établissements.</p>
+                    <button class="button primary" id="settingsChatOpenCard" type="button">Ouvrir la discussion</button>
+                </article>
+
+                <article class="settings-card">
+                    <h2>🧠 Personnalisation EducIA</h2>
+                    <p>Quand la personnalisation est activée, EducIA lit localement ta classe, ta région et le résumé de ton dernier quiz pour adapter ses conseils. Ces données ne sont pas transmises à OpenAI.</p>
+                    <p>Tu peux désactiver la personnalisation à tout moment pour recevoir des réponses plus générales.
+                    </p>
+                </article>
+
+                <article class="settings-card">
+                    <h2>🔒 Confidentialité</h2>
+                    <p>Les données de ton compte sont synchronisées dans Firebase. Les profils publics ne contiennent ni
+                        adresse email ni résultats de quiz; tes notes et résultats sont privés à ton compte.</p>
+                    <ul>
+                        <li>La discussion EducIA et son historique restent dans ce navigateur; aucun message n’est envoyé à OpenAI.</li>
+                        <li>La personnalisation utilise localement ta classe, ta région et ton résultat de quiz; ces données ne sont pas transmises à un service externe.</li>
+                        <li>Les messages privés sont lisibles uniquement par les participants.</li>
+                    </ul>
+                    <p>Tu peux effacer l’historique de la discussion depuis le panneau EducIA. La suppression des données
+                        du navigateur efface cet historique local, mais pas les données déjà synchronisées dans Firebase.</p>
+                </article>
+
+                <article class="settings-card">
+                    <h2>🎓 À propos du site</h2>
+                    <p><strong>Pourquoi ?</strong> Pour aider les lycéens du Cameroun à choisir leur filière avec plus
+                        de confiance et moins de stress.</p>
+                    <p><strong>Comment ?</strong> En combinant des contenus éducatifs, un quiz de 15 questions et des
+                        conseils locaux d’EducIA pour aider à réfléchir aux possibilités.</p>
+                    <p><strong>Objectif</strong> : offrir un accompagnement simple, pratique et centré sur les réalités
+                        du système éducatif camerounais.</p>
+                </article>
+
+                <article class="settings-card">
+                    <h2>👨🏽‍💻 Créateur du site</h2>
+                    <p>CamerEdu a été créé par <strong>Omenguele Beyegue Veron Heinrich</strong>, étudiant en génie
+                        logiciel, pour aider les élèves et étudiants à mieux s’orienter dans leurs domaines et filières.</p>
+                    <p>La causerie EducIA fonctionne actuellement en mode guidé local, sans API payante; le quiz propose des pistes de réflexion à partir de tes réponses.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>© 2026 CamerEdu — EducIA par CamerEdu pour les lycéens du Cameroun.</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/firebase-init.js"></script>
+    <script src="assets/js/session.js"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/script.js"></script>
+</body>
+
+</html>

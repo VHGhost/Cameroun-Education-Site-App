@@ -2,10 +2,42 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { handleEduciaRequest } = require('./api/educia-chat');
 
 const DEFAULT_PORT = Number(process.env.PORT) || 8080;
 let port = DEFAULT_PORT;
 const root = path.resolve(__dirname, 'public');
+const MAX_API_BODY_BYTES = 12 * 1024;
+
+async function handleEduciaApiRequest(req, res) {
+    let size = 0;
+    const chunks = [];
+    try {
+        for await (const chunk of req) {
+            size += chunk.length;
+            if (size > MAX_API_BODY_BYTES) {
+                res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ error: 'Le message dépasse la taille autorisée.' }));
+                return;
+            }
+            chunks.push(chunk);
+        }
+
+        const result = await handleEduciaRequest({
+            method: req.method,
+            headers: req.headers,
+            body: Buffer.concat(chunks).toString('utf8'),
+        });
+        res.writeHead(result.statusCode, result.headers);
+        res.end(result.body);
+    } catch (error) {
+        console.error('EducIA API request failed:', error);
+        if (!res.headersSent) {
+            res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        }
+        res.end(JSON.stringify({ error: 'Une erreur serveur est survenue.' }));
+    }
+}
 
 function getCandidatePaths(requestUrl) {
     const pathname = new URL(requestUrl, 'http://localhost').pathname;
@@ -48,6 +80,12 @@ function contentType(file) {
 }
 
 const server = http.createServer((req, res) => {
+    const requestPath = new URL(req.url, 'http://localhost').pathname;
+    if (requestPath === '/api/educia-chat') {
+        handleEduciaApiRequest(req, res);
+        return;
+    }
+
     const candidatePaths = getCandidatePaths(req.url);
 
     function serveNextCandidate(index) {
@@ -111,7 +149,7 @@ function logServerAddress() {
     console.log(`Serving ${root}`);
     console.log(`App is available at ${url}`);
     console.log('Open this URL in your browser to view the site.');
-    openBrowser(url);
+    if (process.env.CAMEREDU_NO_BROWSER !== '1') openBrowser(url);
 }
 
 server.on('error', (err) => {
